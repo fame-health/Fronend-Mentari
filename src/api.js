@@ -32,8 +32,14 @@ export async function apiRequest(path, { method = "GET", body, token = getStored
 
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const firstValidation = payload?.errors
-      ? Object.values(payload.errors).reduce((items, item) => items.concat(item), []).find(Boolean)
+    const firstValidationEntry = payload?.errors
+      ? Object.entries(payload.errors)
+          .flatMap(([field, messages]) =>
+            [].concat(messages).filter(Boolean).map((message) => ({ field, message }))
+          )[0]
+      : null;
+    const firstValidation = firstValidationEntry
+      ? translateValidationMessage(firstValidationEntry.message, firstValidationEntry.field, path)
       : null;
     const message = firstValidation || payload?.message || `Permintaan gagal (HTTP ${response.status}).`;
     const error = new Error(message);
@@ -43,6 +49,22 @@ export async function apiRequest(path, { method = "GET", body, token = getStored
   }
 
   return payload;
+}
+
+function translateValidationMessage(message, field, path) {
+  if (
+    message === "validation.min.string"
+    && path.replace(/^\/+/, "") === "auth/register"
+    && ["password", "password_confirmation"].includes(field)
+  ) {
+    return "Kata sandi terlalu pendek. Gunakan kata sandi yang lebih panjang, lalu coba lagi.";
+  }
+
+  if (message === "validation.min.string") {
+    return "Isian terlalu pendek. Tambahkan beberapa karakter lalu coba lagi.";
+  }
+
+  return message;
 }
 
 export async function login(email, password) {
