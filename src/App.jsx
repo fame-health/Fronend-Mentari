@@ -775,13 +775,13 @@ function HomePage({ data, onNavigate, onOpenEducation }) {
           <Card
             key={item.id || item.title}
             className="recommendation-card-compact"
-            style={{ "--accent": item.accentColor }}
+            style={{ "--accent": colors.pink }}
             onClick={() => onNavigate("recommendation")}
             as="button"
             type="button"
           >
             <div className="recommendation-card-compact-main">
-              <IconBadge icon="favorite" color={item.accentColor} softColor="#fff" />
+              <IconBadge icon="favorite" color={colors.pink} softColor="#fff" />
               <div className="text-left">
                 <div className="recommendation-preview-meta">
                   <span>{item.category || "Aktivitas"}</span>
@@ -863,8 +863,8 @@ function MoodPage({ data, demoMode, onRefresh, onError, onMessage }) {
       <Card>
         <label className="field-label" htmlFor="mood-note">Apa yang kamu pikirkan?</label>
         <textarea id="mood-note" className="textarea" placeholder="Tulis catatan singkat..." value={note} onChange={(e) => setNote(e.target.value)} />
-        <SliderControl title="Level Energi" value={energy} setValue={setEnergy} color={colors.mint} />
-        <SliderControl title="Level Stres" value={stress} setValue={setStress} color={colors.peach} />
+        <SliderControl title="Level Energi" value={energy} setValue={setEnergy} color={colors.pink} />
+        <SliderControl title="Level Stres" value={stress} setValue={setStress} color={colors.pink} />
         <PrimaryButton onClick={save} disabled={saving}>{saving ? "Menyimpan..." : "Simpan Jurnal"}</PrimaryButton>
       </Card>
 
@@ -1018,7 +1018,7 @@ function AnalyticsPage({ data }) {
       <ScreenTitle page="analytics" />
       <Card className="analytics-overview-card">
         <div className="row">
-          <IconBadge icon="monitoring" color={colors.peach} softColor={colors.peachSoft} />
+          <IconBadge icon="monitoring" color={colors.pink} softColor={colors.pinkSoft} />
           <div>
             <h3>Ringkasan aktivitas</h3>
             <p>Data analitik mengikuti mood, screening, edukasi, dan interaksi komunitas terbaru.</p>
@@ -1060,9 +1060,9 @@ function RecommendationPage({ data }) {
     <div className="page-stack">
       <ScreenTitle page="recommendation" />
 
-      <Card className="recommendation-hero-card" style={{ background: colors.peachSoft }}>
+      <Card className="recommendation-hero-card" style={{ background: colors.pinkSoft }}>
         <div className="row">
-          <IconBadge icon="auto_awesome" color={colors.peach} softColor="#fff" />
+          <IconBadge icon="auto_awesome" color={colors.pink} softColor="#fff" />
           <div>
             <h3>{alert?.title || "Rekomendasi untukmu"}</h3>
             <p>{alert?.recommendation || "Pilih aktivitas yang paling relevan dengan kondisimu saat ini."}</p>
@@ -1121,7 +1121,7 @@ function CommunityPage({ data, demoMode, isLoading, onRefresh, onError, onMessag
       </div>
       <Card className="community-composer-card">
         <div className="row">
-          <IconBadge icon="chat_bubble" color={colors.lavender} softColor={colors.lavenderSoft} />
+          <IconBadge icon="chat_bubble" color={colors.pink} softColor={colors.pinkSoft} />
           <div>
             <h3>Ruang dukungan</h3>
             <p>Bagikan refleksi singkat yang aman dan suportif.</p>
@@ -1152,7 +1152,7 @@ function CommunityPage({ data, demoMode, isLoading, onRefresh, onError, onMessag
 function CommunityEmptyCard({ isLoading, onRefresh }) {
   return (
     <Card className="community-empty-card">
-      <IconBadge icon="groups" color={colors.lavender} softColor={colors.lavenderSoft} />
+      <IconBadge icon="groups" color={colors.pink} softColor={colors.pinkSoft} />
       <div>
         <h3>{isLoading ? "Memuat postingan..." : "Belum ada postingan komunitas"}</h3>
         <p>{isLoading ? "Data komunitas sedang disinkronkan." : "Jika postingan sudah ada di server, muat ulang data untuk menyinkronkan feed."}</p>
@@ -1233,10 +1233,10 @@ function ProfilePage({ data, demoMode, onRefresh, onError, onMessage, onLogout }
       </div>
 
       <Card>
-        <InfoListRow icon="school" title="Status" value={data.profile.level || "-"} color={colors.lavender} />
-        <InfoListRow icon="notifications" title="Notifikasi" value="Siap menerima pembaruan" color={colors.peach} />
+        <InfoListRow icon="school" title="Status" value={data.profile.level || "-"} color={colors.pink} />
+        <InfoListRow icon="notifications" title="Notifikasi" value="Siap menerima pembaruan" color={colors.pink} />
         <InfoListRow icon="calendar_month" title="Check-in beruntun" value={`${data.profile.streakDays} hari`} color={colors.pink} />
-        <InfoListRow icon="shield" title="Privasi" value="Terhubung ke server MENTARI" color={colors.mint} />
+        <InfoListRow icon="shield" title="Privasi" value="Terhubung ke server MENTARI" color={colors.pink} />
       </Card>
 
       <PrimaryButton variant="outline" onClick={onLogout}>Keluar dari akun</PrimaryButton>
@@ -1246,7 +1246,7 @@ function ProfilePage({ data, demoMode, onRefresh, onError, onMessage, onLogout }
 
 function RiskAlert({ alert }) {
   const palette = alert.level === "urgent"
-    ? [colors.pinkSoft, colors.pink]
+    ? [colors.highSeveritySoft, colors.highSeverity]
     : alert.level === "attention"
       ? [colors.peachSoft, colors.peach]
       : [colors.mintSoft, colors.mint];
@@ -1292,9 +1292,9 @@ function EducationDetailPage({ content, onBack }) {
         Kembali ke daftar edukasi
       </button>
 
-      <Card className="education-detail-card" style={{ "--accent": content.accentColor }}>
+      <Card className="education-detail-card" style={{ "--accent": colors.pink }}>
         <div className="education-detail-head">
-          <IconBadge icon={getEducationTypeIcon(content)} color={content.accentColor} />
+          <IconBadge icon={getEducationTypeIcon(content)} color={colors.pink} />
           <div>
             <div className="meta-row education-detail-meta">
               {metaItems.map((item) => (
@@ -1365,10 +1365,10 @@ function EducationCard({ content, compact = false, onOpen }) {
       as={clickable ? "button" : "section"}
       type={clickable ? "button" : undefined}
       className={`education-card ${clickable ? "education-card-button" : ""}`}
-      style={{ "--accent": content.accentColor }}
+      style={{ "--accent": colors.pink }}
       onClick={clickable ? () => onOpen(content) : undefined}
     >
-      <IconBadge icon={getEducationTypeIcon(content)} color={content.accentColor} />
+      <IconBadge icon={getEducationTypeIcon(content)} color={colors.pink} />
       <div>
         <div className="meta-row">
           <span>{getEducationTypeLabel(content)}</span>
@@ -1493,23 +1493,23 @@ function ScreeningAnalysisCard({ analysis, heading = "Analisis Data", showMainPo
 
 function RecommendationCard({ item }) {
   return (
-    <Card className="recommendation-card" style={{ "--accent": item.accentColor }}>
+    <Card className="recommendation-card" style={{ "--accent": colors.pink }}>
       <div className="recommendation-head">
         <div className="row">
-          <IconBadge icon="lightbulb" color={item.accentColor} softColor="#fff" />
+          <IconBadge icon="lightbulb" color={colors.pink} softColor="#fff" />
           <div className="text-left">
             <h3 className="title-large">{item.title}</h3>
             <p className="muted-text">{item.category}</p>
           </div>
         </div>
         {item.priority ? (
-          <span className="priority-tag" style={{ color: item.accentColor }}>
+          <span className="priority-tag" style={{ color: colors.pink }}>
             {item.priority}
           </span>
         ) : null}
       </div>
       <p className="description-text">{item.description}</p>
-      <strong className="duration-label" style={{ color: item.accentColor }}>{item.duration}</strong>
+      <strong className="duration-label" style={{ color: colors.pink }}>{item.duration}</strong>
     </Card>
   );
 }

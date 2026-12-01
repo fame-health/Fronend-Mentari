@@ -1,16 +1,19 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,-25..200&display=swap");
 
 :root {
-  --pink: #ec4899;
-  --pink-soft: #fdf2f8;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-soft: #eef2ff;
+  --pink: var(--primary);
+  --pink-soft: var(--primary-soft);
   --peach: #f59e0b;
   --peach-soft: #fffbeb;
-  --lavender: #4f46e5;
-  --lavender-soft: #eef2ff;
-  --mint: #3b82f6;
-  --mint-soft: #eff6ff;
-  --sky: #3b82f6;
-  --sky-soft: #eff6ff;
+  --lavender: var(--primary);
+  --lavender-soft: var(--primary-soft);
+  --mint: #16a34a;
+  --mint-soft: #f0fdf4;
+  --sky: var(--primary);
+  --sky-soft: var(--primary-soft);
   --white: #f8fafc;
   --surface: #ffffff;
   --surface-warm: #f8fafc;
@@ -27,9 +30,9 @@
   --high-severity-line: #ffc8c8;
   --medical-soft: #fff4f4;
   --medical-line: #ffdada;
-  --primary-gradient-horizontal: linear-gradient(90deg, var(--pink), var(--lavender));
-  --primary-gradient-vertical: linear-gradient(180deg, var(--pink), var(--lavender));
-  --primary-gradient-diagonal: linear-gradient(135deg, var(--pink), var(--lavender));
+  --primary-gradient-horizontal: linear-gradient(90deg, var(--primary), var(--primary-hover));
+  --primary-gradient-vertical: linear-gradient(180deg, var(--primary), var(--primary-hover));
+  --primary-gradient-diagonal: linear-gradient(135deg, var(--primary), var(--primary-hover));
   --shadow-soft: 0 10px 28px rgba(15, 23, 42, 0.055);
   --shadow-float: 0 18px 40px rgba(15, 23, 42, 0.12);
   --radius-card: 16px;
@@ -55,10 +58,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at top left, rgba(236, 72, 153, 0.14), transparent 30rem),
-    radial-gradient(circle at top right, rgba(59, 130, 246, 0.16), transparent 26rem),
-    linear-gradient(180deg, var(--white), rgba(239, 246, 255, 0.76), rgba(253, 242, 248, 0.52), #fff);
+  background: #f8fafc;
 }
 
 .material-symbols-rounded {
@@ -199,7 +199,7 @@ strong {
   gap: 22px;
   padding: 24px;
   background: rgba(255, 255, 255, 0.78);
-  border-right: 1px solid rgba(237, 230, 239, 0.72);
+  border-right: 1px solid var(--line);
   backdrop-filter: blur(18px);
 }
 
@@ -225,7 +225,7 @@ strong {
   color: white;
   font-weight: 900;
   background: var(--primary-gradient-diagonal);
-  box-shadow: 0 14px 28px rgba(236, 72, 153, 0.25);
+  box-shadow: 0 14px 28px color-mix(in srgb, var(--primary), transparent 75%);
 }
 
 .brand-mark .material-symbols-rounded {
@@ -394,8 +394,8 @@ strong {
   min-height: 38px;
   padding: 0 13px;
   border-radius: 999px;
-  color: var(--pink);
-  background: rgba(236, 72, 153, 0.08);
+  color: var(--primary);
+  background: var(--primary-soft);
   font-size: 0.82rem;
   font-weight: 800;
   cursor: pointer;
@@ -551,7 +551,7 @@ strong {
   right: 76px;
   top: -116px;
   border-radius: 50%;
-  background: rgba(236, 72, 153, 0.045);
+  background: color-mix(in srgb, var(--primary), transparent 95%);
   pointer-events: none;
 }
 
@@ -595,7 +595,7 @@ strong {
   height: 64px;
   color: #be185d;
   background: var(--pink-soft);
-  border: 1px solid rgba(236, 72, 153, 0.14);
+  border: 1px solid color-mix(in srgb, var(--primary), transparent 86%);
   font-size: 1.35rem;
 }
 
@@ -763,7 +763,7 @@ strong {
 
 .button:hover {
   transform: translateY(-1px);
-  box-shadow: 0 12px 24px rgba(236, 72, 153, 0.22);
+  box-shadow: 0 12px 24px color-mix(in srgb, var(--primary), transparent 78%);
 }
 
 .button:disabled {
@@ -774,7 +774,7 @@ strong {
 }
 
 .button.outline {
-  color: var(--pink);
+  color: var(--primary);
   background: white;
   border: 1px solid var(--line);
 }
@@ -832,8 +832,8 @@ strong {
 }
 
 .pill-button {
-  color: var(--pink);
-  background: rgba(236, 72, 153, 0.08);
+  color: var(--primary);
+  background: var(--primary-soft);
 }
 
 .feature-grid {
@@ -862,7 +862,7 @@ strong {
 }
 
 .feature-tile:hover {
-  background: color-mix(in srgb, var(--accent), white 92%);
+  background: color-mix(in srgb, var(--primary), white 94%);
 }
 
 .feature-tile span:last-child {
@@ -884,6 +884,14 @@ strong {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   position: relative;
+  --accent: var(--primary) !important;
+}
+
+.education-card .icon-badge,
+.education-detail-card .icon-badge,
+.recommendation-card .icon-badge {
+  color: var(--primary) !important;
+  background: var(--primary-soft) !important;
 }
 
 .education-card-button {
@@ -903,7 +911,7 @@ strong {
   position: absolute;
   inset: 0 auto 0 0;
   width: 4px;
-  background: var(--accent);
+  background: var(--primary);
   opacity: 0.82;
 }
 
@@ -949,7 +957,7 @@ strong {
   align-items: center;
   gap: 4px;
   justify-self: end;
-  color: var(--accent);
+  color: var(--primary);
   font-size: 0.82rem;
   font-weight: 900;
   white-space: nowrap;
@@ -976,8 +984,8 @@ strong {
   justify-self: start;
   padding: 9px 13px;
   border-radius: 999px;
-  color: var(--pink);
-  background: rgba(236, 72, 153, 0.08);
+  color: var(--primary);
+  background: var(--primary-soft);
   font-weight: 800;
   cursor: pointer;
 }
@@ -989,6 +997,7 @@ strong {
 .education-detail-card {
   position: relative;
   overflow: hidden;
+  --accent: var(--primary) !important;
   gap: 20px;
   padding: 20px;
   border-color: color-mix(in srgb, var(--accent), transparent 72%);
@@ -1115,6 +1124,7 @@ strong {
 }
 
 .recommendation-card {
+  --accent: var(--primary) !important;
   background: color-mix(in srgb, var(--accent), white 88%);
   border-color: transparent;
 }
@@ -1271,8 +1281,8 @@ strong {
 }
 
 .analytics-overview-card {
-  background: linear-gradient(135deg, #fff, rgba(255, 251, 235, 0.74));
-  border-color: rgba(245, 158, 11, 0.24);
+  background: linear-gradient(135deg, #fff, var(--primary-soft));
+  border-color: color-mix(in srgb, var(--primary), transparent 84%);
   box-shadow: none;
 }
 
@@ -1297,7 +1307,7 @@ strong {
   padding: 12px;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(245, 158, 11, 0.12);
+  border: 1px solid color-mix(in srgb, var(--primary), transparent 92%);
 }
 
 .analytics-overview-meta strong {
@@ -1317,6 +1327,7 @@ strong {
 }
 
 .metric-card {
+  --accent: var(--primary) !important;
   background: color-mix(in srgb, var(--accent), white 88%);
   border-color: color-mix(in srgb, var(--accent), white 74%);
   box-shadow: none;
@@ -1363,7 +1374,7 @@ strong {
 
 .mood-line {
   fill: none;
-  stroke: var(--pink);
+  stroke: var(--primary);
   stroke-width: 5;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1500,8 +1511,8 @@ select.input {
 .textarea:focus,
 .input:focus,
 .search-box:focus-within {
-  border-color: var(--pink);
-  box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.09);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary), transparent 91%);
 }
 
 .slider-preview {
@@ -1567,7 +1578,7 @@ select.input {
   height: 40px;
   flex: 0 0 auto;
   border-radius: 50%;
-  background: rgba(236, 72, 153, 0.08);
+  background: var(--primary-soft);
   cursor: pointer;
 }
 
@@ -1599,7 +1610,7 @@ select.input {
 }
 
 .search-box .material-symbols-rounded {
-  color: var(--pink);
+  color: var(--primary);
   font-size: 22px;
 }
 
@@ -1619,9 +1630,9 @@ select.input {
 }
 
 .chip.active {
-  color: var(--pink);
-  background: var(--pink-soft);
-  border-color: var(--pink);
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-color: var(--primary);
 }
 
 .question-number {
@@ -1648,24 +1659,24 @@ select.input {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  color: var(--pink);
-  background: rgba(236, 72, 153, 0.08);
-  border: 1px solid rgba(236, 72, 153, 0.18);
+  color: var(--primary);
+  background: var(--primary-soft);
+  border: 1px solid color-mix(in srgb, var(--primary), transparent 82%);
   font-weight: 900;
   cursor: pointer;
 }
 
 .score-buttons button.selected {
   color: white;
-  background: var(--pink);
+  background: var(--primary);
 }
 
 .notice-card {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: rgba(255, 228, 236, 0.62);
-  border: 1px solid rgba(236, 72, 153, 0.2);
+  background: var(--primary-soft);
+  border: 1px solid color-mix(in srgb, var(--primary), transparent 84%);
 }
 
 .community-composer-card {
@@ -1731,8 +1742,8 @@ select.input {
 }
 
 .post-card.pinned {
-  background: var(--pink-soft);
-  border-color: rgba(236, 72, 153, 0.18);
+  background: var(--primary-soft);
+  border-color: color-mix(in srgb, var(--primary), transparent 82%);
 }
 
 .post-avatar {
@@ -1875,8 +1886,7 @@ select.input {
   overflow: hidden;
   padding: 12px;
   border-radius: 28px;
-  background:
-    linear-gradient(180deg, var(--white), rgba(226, 243, 251, 0.62), rgba(255, 228, 236, 0.35), #fff);
+  background: #f8fafc;
 }
 
 .phone-hero {
@@ -1991,8 +2001,8 @@ select.input {
 }
 
 .phone-nav button.active {
-  color: var(--pink);
-  background: rgba(236, 72, 153, 0.1);
+  color: var(--primary);
+  background: var(--primary-soft);
 }
 
 .phone-nav small {
@@ -2019,8 +2029,8 @@ select.input {
 }
 
 .personal-highlight {
-  border: 2px solid var(--pink);
-  box-shadow: 0 12px 32px rgba(236, 72, 153, 0.12);
+  border: 2px solid var(--primary);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--primary), transparent 88%);
   position: relative;
   overflow: hidden;
 }
@@ -2032,7 +2042,7 @@ select.input {
   right: 0;
   width: 40px;
   height: 40px;
-  background: linear-gradient(135deg, transparent 50%, var(--pink) 50%);
+  background: linear-gradient(135deg, transparent 50%, var(--primary) 50%);
   opacity: 0.1;
 }
 
@@ -2046,6 +2056,7 @@ select.input {
 }
 
 .recommendation-card-compact {
+  --accent: var(--primary) !important;
   width: 100%;
   color: var(--ink);
   text-align: left;
@@ -2149,9 +2160,7 @@ select.input {
   display: grid;
   place-items: center;
   padding: 20px;
-  background:
-    radial-gradient(circle at top left, rgba(236, 72, 153, 0.22), transparent 28rem),
-    linear-gradient(180deg, var(--white), var(--sky-soft), var(--pink-soft));
+  background: linear-gradient(180deg, #f8fafc, var(--primary-soft));
 }
 
 .auth-card {
@@ -2188,9 +2197,9 @@ select.input {
 }
 
 .form-tabs button.active {
-  color: var(--pink);
-  background: var(--pink-soft);
-  border-color: rgba(236, 72, 153, 0.28);
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-color: color-mix(in srgb, var(--primary), transparent 72%);
 }
 
 .password-input-wrapper,
@@ -2446,8 +2455,7 @@ select.input {
 
 @media (max-width: 760px) {
   body {
-    background:
-      linear-gradient(180deg, var(--white), rgba(226, 243, 251, 0.68), rgba(255, 228, 236, 0.42), #fff);
+    background: #f8fafc;
     font-size: 0.94rem;
   }
 
@@ -2761,7 +2769,7 @@ select.input {
   .back-button {
     max-width: 100%;
     padding: 8px 12px;
-    border: 1px solid rgba(236, 72, 153, 0.1);
+    border: 1px solid color-mix(in srgb, var(--primary), transparent 90%);
     background: rgba(255, 255, 255, 0.86);
     box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
     font-size: 0.8rem;
@@ -2907,8 +2915,8 @@ select.input {
   }
 
   .mobile-bottom-nav button.active {
-    color: var(--pink);
-    background: rgba(236, 72, 153, 0.1);
+    color: var(--primary);
+    background: var(--primary-soft);
   }
 
   .mobile-bottom-nav small {
@@ -3007,8 +3015,8 @@ select.input {
 }
 
 .personal-highlight {
-  border: 2px solid var(--pink);
-  box-shadow: 0 12px 32px rgba(236, 72, 153, 0.12);
+  border: 2px solid var(--primary);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--primary), transparent 88%);
   position: relative;
   overflow: hidden;
 }
@@ -3108,7 +3116,7 @@ input:focus-visible,
 textarea:focus-visible,
 select:focus-visible,
 a:focus-visible {
-  outline: 3px solid rgba(236, 72, 153, 0.24);
+  outline: 3px solid color-mix(in srgb, var(--primary), transparent 76%);
   outline-offset: 2px;
 }
 
@@ -3268,7 +3276,7 @@ button:active,
   }
 
   .mobile-bottom-nav button.active {
-    color: var(--pink);
+    color: var(--primary);
   }
 
   .auth-layout {
@@ -3350,5 +3358,163 @@ button:active,
   .mood-option:active,
   .education-card-button:active {
     transform: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .workspace {
+    width: 100%;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .content-grid,
+  .page-panel {
+    min-width: 0;
+  }
+
+  .page-panel {
+    padding: 12px 14px 0;
+  }
+
+  .page-stack,
+  .list-stack {
+    gap: 14px;
+  }
+
+  .screen-title {
+    padding: 6px 0 2px;
+  }
+
+  .screen-title h2 {
+    font-size: clamp(1.35rem, 5vw, 1.65rem);
+    line-height: 1.2;
+  }
+
+  .screen-title p {
+    max-width: 38ch;
+    margin-top: 5px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .section-title {
+    align-items: center;
+  }
+
+  .section-title h3 {
+    font-size: 1rem;
+  }
+
+  .card {
+    padding: 16px;
+    border-color: var(--line);
+    border-radius: 18px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.035);
+  }
+
+  .button {
+    min-height: 48px;
+    border-radius: 14px;
+    font-weight: 700;
+  }
+
+  .input,
+  .textarea,
+  .search-box input,
+  select.input {
+    font-size: 16px;
+  }
+
+  .input,
+  select.input {
+    min-height: 48px;
+  }
+
+  .textarea {
+    min-height: 108px;
+    border-radius: 14px;
+  }
+
+  .feature-tile {
+    min-width: 0;
+    border-color: var(--line);
+    background: var(--surface);
+  }
+
+  .education-card h3,
+  .post-card h3,
+  .recommendation-card h3 {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .education-detail-head,
+  .recommendation-head,
+  .profile-hero-card {
+    min-width: 0;
+  }
+
+  .education-detail-card,
+  .article-body {
+    border-radius: 18px;
+  }
+
+  .education-detail-card::before {
+    background:
+      radial-gradient(circle at 16px 10px, color-mix(in srgb, var(--primary), white 90%), transparent 8.5rem),
+      linear-gradient(135deg, color-mix(in srgb, var(--primary), white 94%), transparent 72%);
+  }
+
+  .mood-options {
+    scroll-padding-inline: 14px;
+    overscroll-behavior-inline: contain;
+  }
+
+  .mood-option {
+    min-height: 138px;
+    border-color: var(--line);
+  }
+
+  .score-buttons button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .history-row > div,
+  .post-head > div,
+  .composer-footer > * {
+    min-width: 0;
+  }
+
+  .post-card > p,
+  .risk-card p,
+  .personalized-recommendation-body p,
+  .analysis-message p {
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-bottom-nav {
+    border-color: var(--line);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+  }
+
+  .mobile-bottom-nav button.active {
+    background: var(--primary-soft);
+  }
+}
+
+@media (max-width: 350px) {
+  .page-panel {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  .mobile-bottom-nav button {
+    padding-right: 1px;
+    padding-left: 1px;
   }
 }

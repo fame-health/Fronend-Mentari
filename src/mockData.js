@@ -1,14 +1,14 @@
 export const colors = {
-  pink: "#EC4899",
-  pinkSoft: "#FDF2F8",
+  pink: "#4F46E5",
+  pinkSoft: "#EEF2FF",
   peach: "#F59E0B",
   peachSoft: "#FFFBEB",
   lavender: "#4F46E5",
   lavenderSoft: "#EEF2FF",
-  mint: "#3B82F6",
-  mintSoft: "#EFF6FF",
-  sky: "#3B82F6",
-  skySoft: "#EFF6FF",
+  mint: "#16A34A",
+  mintSoft: "#F0FDF4",
+  sky: "#4F46E5",
+  skySoft: "#EEF2FF",
   sun: "#EAB308",
   white: "#F8FAFC",
   surface: "#FFFFFF",
@@ -31,19 +31,19 @@ export const colors = {
 export const navItems = [
   { id: "home", label: "Home", subtitle: "Ringkasan", icon: "home", color: colors.pink },
   { id: "mood", label: "Mood", subtitle: "Tracking harian", icon: "sentiment_satisfied", color: colors.pink },
-  { id: "education", label: "Edukasi", subtitle: "Artikel admin", icon: "menu_book", color: colors.lavender },
-  { id: "screening", label: "DASS-21", subtitle: "Screening cepat", icon: "assignment", color: colors.mint },
-  { id: "analytics", label: "Analitik", subtitle: "Tren & statistik", icon: "monitoring", color: colors.peach },
-  { id: "recommendation", label: "Rekomendasi", subtitle: "Coping personal", icon: "favorite", color: colors.sun },
-  { id: "community", label: "Komunitas", subtitle: "Dukungan sekolah", icon: "groups", color: colors.lavender },
-  { id: "profile", label: "Profil", subtitle: "Akun pengguna", icon: "person", color: colors.mint }
+  { id: "education", label: "Edukasi", subtitle: "Artikel admin", icon: "menu_book", color: colors.pink },
+  { id: "screening", label: "DASS-21", subtitle: "Screening cepat", icon: "assignment", color: colors.pink },
+  { id: "analytics", label: "Analitik", subtitle: "Tren & statistik", icon: "monitoring", color: colors.pink },
+  { id: "recommendation", label: "Rekomendasi", subtitle: "Coping personal", icon: "favorite", color: colors.pink },
+  { id: "community", label: "Komunitas", subtitle: "Dukungan sekolah", icon: "groups", color: colors.pink },
+  { id: "profile", label: "Profil", subtitle: "Akun pengguna", icon: "person", color: colors.pink }
 ];
 
 export const emptyActivityStats = [
   { label: "Mood Check-in", value: "0x", helper: "belum ada data", accentColor: colors.pink },
-  { label: "Rata-rata Mood", value: "-", helper: "belum ada data", accentColor: colors.mint },
-  { label: "Konten Dibaca", value: "0", helper: "belum ada data", accentColor: colors.lavender },
-  { label: "Dukungan", value: "0", helper: "belum ada data", accentColor: colors.peach }
+  { label: "Rata-rata Mood", value: "-", helper: "belum ada data", accentColor: colors.pink },
+  { label: "Konten Dibaca", value: "0", helper: "belum ada data", accentColor: colors.pink },
+  { label: "Dukungan", value: "0", helper: "belum ada data", accentColor: colors.pink }
 ];
 
 export function cloneData(value) {
@@ -266,9 +266,9 @@ export const fallbackData = {
   ],
   activityStats: [
     { label: "Mood Check-in", value: "12x", helper: "bulan ini", accentColor: colors.pink },
-    { label: "Rata-rata Mood", value: "3.8", helper: "stabil naik", accentColor: colors.mint },
-    { label: "Konten Dibaca", value: "9", helper: "artikel/video", accentColor: colors.lavender },
-    { label: "Dukungan", value: "24", helper: "interaksi komunitas", accentColor: colors.peach }
+    { label: "Rata-rata Mood", value: "3.8", helper: "stabil naik", accentColor: colors.pink },
+    { label: "Konten Dibaca", value: "9", helper: "artikel/video", accentColor: colors.pink },
+    { label: "Dukungan", value: "24", helper: "interaksi komunitas", accentColor: colors.pink }
   ],
   schools: []
 };
