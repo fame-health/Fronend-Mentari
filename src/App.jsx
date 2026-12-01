@@ -1524,25 +1524,34 @@ function RecommendationCard({ item }) {
 
 function ScreeningResultCard({ result, showRecommendation = true }) {
   return (
-    <Card>
-      <div className="row">
+    <Card className="screening-result-card">
+      <div className="screening-result-header">
         <IconBadge icon="monitoring" color={colors.pink} softColor={colors.pinkSoft} />
         <div>
-          <h3>Hasil Screening</h3>
-          <p>{result.dateLabel}</p>
+          <span>HASIL TES</span>
+          <h3>Hasil DASS-21</h3>
+          <p>Dikerjakan {result.dateLabel}</p>
         </div>
       </div>
-      <div className="score-stack">
-        {result.scores.map((score) => <ScoreBar key={score.label} score={score} />)}
-      </div>
-      {result.analysis ? <ScreeningAnalysisCard analysis={result.analysis} /> : null}
+      {result.analysis ? (
+        <ScreeningAnalysisCard analysis={result.analysis} heading="Ringkasan hasil" />
+      ) : null}
+      <section className="screening-score-section" aria-label="Skor per aspek">
+        <div>
+          <h3>Skor per aspek</h3>
+          <p>Hasil depresi, kecemasan, dan stres ditampilkan terpisah.</p>
+        </div>
+        <div className="score-stack">
+          {result.scores.map((score) => <ScoreBar key={score.label} score={score} />)}
+        </div>
+      </section>
       {showRecommendation && result.recommendation ? (
         <PersonalizedRecommendationCard item={result.recommendation} heading="Rekomendasi Personalisasi" />
       ) : null}
       <div className="medical-note">
-        <strong>DISCLAIMER MEDIS</strong>
+        <strong>Catatan penting</strong>
         <span>
-          Hasil ini adalah alat pemantauan mandiri dan BUKAN merupakan diagnosis klinis medis. Jika Anda merasa sangat tertekan atau berpikir untuk menyakiti diri sendiri, segera hubungi profesional kesehatan atau layanan darurat terdekat.
+          Hasil ini membantu memantau kondisi dan bukan diagnosis medis. Jika merasa sangat tertekan atau tidak aman, segera hubungi orang tepercaya, tenaga kesehatan, atau layanan darurat setempat.
         </span>
       </div>
     </Card>
@@ -1552,12 +1561,25 @@ function ScreeningResultCard({ result, showRecommendation = true }) {
 function ScoreBar({ score }) {
   return (
     <div className="score-bar">
-      <div>
-        <strong>{score.label}</strong>
-        <span style={{ color: score.color }}>{score.severity}</span>
+      <div className="score-bar-heading">
+        <div className="score-bar-label">
+          <strong>{score.label}</strong>
+          <span className="score-severity">
+            <span className="score-severity-dot" style={{ background: score.color }} />
+            {score.severity}
+          </span>
+        </div>
+        <span className="score-value">Skor {score.rawScore}</span>
       </div>
-      <div className="progress-track">
-        <span style={{ width: `${Math.min(100, (score.rawScore / 42) * 100)}%`, background: score.color }} />
+      <div
+        className="progress-track"
+        role="meter"
+        aria-label={`Skor ${score.label}`}
+        aria-valuemin="0"
+        aria-valuemax="42"
+        aria-valuenow={Math.max(0, Math.min(42, score.rawScore))}
+      >
+        <span style={{ width: `${Math.max(0, Math.min(100, (score.rawScore / 42) * 100))}%`, background: score.color }} />
       </div>
     </div>
   );
