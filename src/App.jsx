@@ -581,10 +581,22 @@ function MobileHeader({ activeItem, profile, isLoading, onRefresh, onLogout }) {
 
 function StatusBanner({ error, message, onClose }) {
   if (!error && !message) return null;
+  const isError = Boolean(error);
   return (
-    <div className={`status-banner ${error ? "error" : "success"}`}>
-      <span>{error || message}</span>
-      <button onClick={onClose} aria-label="Tutup notifikasi">×</button>
+    <div
+      className={`status-banner ${isError ? "error" : "success"}`}
+      role={isError ? "alert" : "status"}
+      aria-live={isError ? "assertive" : "polite"}
+      aria-atomic="true"
+    >
+      <span className="status-banner-icon" aria-hidden="true">
+        <MaterialIcon name={isError ? "error" : "check_circle"} />
+      </span>
+      <span className="status-banner-copy">
+        <strong>{isError ? "Ada yang perlu diperbaiki" : "Berhasil"}</strong>
+        <span>{error || message}</span>
+      </span>
+      <button type="button" onClick={onClose} aria-label="Tutup notifikasi">×</button>
     </div>
   );
 }
