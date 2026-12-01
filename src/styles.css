@@ -2107,6 +2107,18 @@ select.input {
   font-size: 0.9rem;
 }
 
+.field-error {
+  display: block;
+  margin-top: -6px;
+  color: var(--on-error-container);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.auth-form .input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
 .api-note {
   text-align: center;
   font-size: 0.82rem;

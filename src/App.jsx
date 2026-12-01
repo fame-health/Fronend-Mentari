@@ -284,6 +284,10 @@ function AuthScreen({ error, isLoading, onLogin, onRegister }) {
     showConfirmPassword: false
   });
   const [schoolError, setSchoolError] = useState("");
+  const [confirmPasswordTouched, setConfirmPasswordTouched] = useState(false);
+  const passwordMismatch = mode === "register"
+    && confirmPasswordTouched
+    && form.password !== form.passwordConfirmation;
 
   useEffect(() => {
     if (mode !== "register" || schools.length) return;
@@ -300,6 +304,8 @@ function AuthScreen({ error, isLoading, onLogin, onRegister }) {
     if (mode === "login") {
       onLogin(form.email, form.password);
     } else {
+      setConfirmPasswordTouched(true);
+      if (form.password !== form.passwordConfirmation) return;
       onRegister({
         name: form.name,
         email: form.email,
@@ -398,10 +404,19 @@ function AuthScreen({ error, isLoading, onLogin, onRegister }) {
             <div className="password-input-wrapper">
               <input
                 className="input"
+                name="passwordConfirmation"
                 type={form.showConfirmPassword ? "text" : "password"}
                 placeholder="Konfirmasi kata sandi"
+                aria-label="Ketik ulang kata sandi"
+                aria-invalid={passwordMismatch}
+                aria-describedby={passwordMismatch ? "password-confirmation-error" : undefined}
+                autoComplete="new-password"
                 value={form.passwordConfirmation}
-                onChange={(e) => setForm({ ...form, passwordConfirmation: e.target.value })}
+                onBlur={() => setConfirmPasswordTouched(true)}
+                onChange={(e) => {
+                  setConfirmPasswordTouched(true);
+                  setForm({ ...form, passwordConfirmation: e.target.value });
+                }}
               />
               <button
                 type="button"
@@ -412,6 +427,11 @@ function AuthScreen({ error, isLoading, onLogin, onRegister }) {
                 <MaterialIcon name={form.showConfirmPassword ? "visibility" : "visibility_off"} />
               </button>
             </div>
+          ) : null}
+          {passwordMismatch ? (
+            <small id="password-confirmation-error" className="field-error" role="alert">
+              Kata sandi belum sama. Ketik ulang kata sandi yang sama pada kolom konfirmasi.
+            </small>
           ) : null}
 
           <button className="button" disabled={isLoading}>
