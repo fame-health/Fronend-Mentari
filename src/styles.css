@@ -753,12 +753,101 @@ strong {
   border-color: transparent;
 }
 
+.risk-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.risk-card-title {
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.risk-card-title > div:last-child {
+  min-width: 0;
+}
+
+.risk-card-title h3 {
+  overflow-wrap: anywhere;
+}
+
+.risk-card-toggle {
+  min-width: 112px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--risk-accent), transparent 78%);
+  border-radius: 12px;
+  color: color-mix(in srgb, var(--risk-accent), var(--ink) 50%);
+  background: rgba(255, 255, 255, 0.84);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.risk-card-toggle:hover {
+  background: #fff;
+}
+
+.risk-card-toggle:active {
+  transform: scale(0.98);
+}
+
+.risk-card-toggle:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--risk-accent), transparent 58%);
+  outline-offset: 2px;
+}
+
+.risk-card-details {
+  display: grid;
+  gap: 10px;
+}
+
+.risk-card-details[hidden] {
+  display: none;
+}
+
+.risk-card-message,
+.risk-card-collapsed-hint {
+  color: var(--body);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.risk-card-collapsed-hint {
+  font-size: 0.8rem;
+}
+
 .risk-note,
 .medical-note,
 .notice-card {
   border-radius: 16px;
   padding: 12px;
   background: rgba(255, 255, 255, 0.58);
+}
+
+.risk-note {
+  display: grid;
+  gap: 5px;
+}
+
+.risk-note strong {
+  color: var(--risk-accent);
+  font-size: 0.82rem;
+}
+
+.risk-note p {
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.55;
 }
 
 .icon-badge {
@@ -1443,6 +1532,42 @@ strong {
 
 .day-label {
   fill: var(--ink);
+}
+
+.screening-history-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.screening-history-row {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.screening-history-date {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.screening-history-date strong {
+  color: var(--ink);
+  font-size: 0.9rem;
+  text-transform: capitalize;
+}
+
+.screening-history-date span {
+  color: var(--muted);
+  font-size: 0.82rem;
 }
 
 .screening-result-card {
@@ -2781,6 +2906,15 @@ select.input {
 
   .home-mood-card {
     padding: 16px;
+  }
+
+  .risk-card-header {
+    display: grid;
+    gap: 10px;
+  }
+
+  .risk-card-toggle {
+    width: 100%;
   }
 
   .home-mood-copy h3 {

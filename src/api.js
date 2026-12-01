@@ -503,6 +503,7 @@ function mapScreeningResult(result = {}) {
   ];
   return {
     id: Number(result.id || 0),
+    dayName: formatWeekday(result.taken_at),
     dateLabel: formatDate(result.taken_at),
     summary: stripHtml(result.summary || ""),
     scores,
@@ -730,6 +731,11 @@ function parseDate(value) {
 function formatDay(value) {
   const date = parseDate(value);
   return date ? new Intl.DateTimeFormat("id-ID", { weekday: "short" }).format(date) : String(value || "").slice(0, 3);
+}
+
+function formatWeekday(value) {
+  const date = parseDate(value);
+  return date ? new Intl.DateTimeFormat("id-ID", { weekday: "long" }).format(date) : "";
 }
 
 function formatDate(value) {

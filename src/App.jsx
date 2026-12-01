@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import {
   API_BASE_URL,
   changePassword,
@@ -946,10 +946,21 @@ function ScreeningPage({ data, demoMode, onRefresh, onError, onMessage }) {
   const [answers, setAnswers] = useState({});
   const [saving, setSaving] = useState(false);
   const canSubmit = data.screeningQuestions.length > 0 && Object.keys(answers).length === data.screeningQuestions.length;
+  const screeningResults = data.screeningResults.length
+    ? data.screeningResults
+    : data.latestScreening
+      ? [data.latestScreening]
+      : [];
+  const latestResult = data.latestScreening || screeningResults[0] || null;
+  const historyResults = screeningResults.filter((result, index) => {
+    if (!latestResult) return true;
+    if (result.id && latestResult.id) return result.id !== latestResult.id;
+    return result !== latestResult && index > 0;
+  });
 
   const submit = async () => {
     if (demoMode) return onMessage("Mode demo: hasil screening tidak dikirim ke API.");
-    if (!data.profile.canTakeScreening) return onError("Akses screening belum tersedia.");
+    if (!data.profile.canTakeScreening) return onError("Kamu sudah mengisi tes hari ini. Coba lagi besok.");
     setSaving(true);
     try {
       await submitScreening(answers);
@@ -997,22 +1008,34 @@ function ScreeningPage({ data, demoMode, onRefresh, onError, onMessage }) {
           <div className="screening-lock-head">
             <IconBadge icon="check_circle" color={colors.mint} softColor="#fff" />
             <div>
-              <span className="screening-lock-pill">Akses terkunci</span>
-              <h3>Screening sudah selesai</h3>
-              <p>Hubungi admin sekolah atau guru BK jika memerlukan akses tes ulang.</p>
+              <span className="screening-lock-pill">Tes hari ini selesai</span>
+              <h3>Kamu bisa mengisi lagi besok</h3>
+              <p>DASS-21 hanya bisa diisi satu kali sehari. Silakan kembali besok untuk tes berikutnya.</p>
             </div>
           </div>
           <div className="screening-lock-note">
             <MaterialIcon name="info" />
-            <span>Riwayat hasil tetap tersedia di bawah.</span>
+            <span>Hasil tes terbaru dan riwayat tetap bisa dilihat di bawah.</span>
           </div>
         </Card>
       )}
 
+      {latestResult ? (
+        <>
+          <SectionTitle title="Hasil Screening Terbaru" />
+          <ScreeningResultCard result={latestResult} />
+        </>
+      ) : null}
       <SectionTitle title="Riwayat Screening" />
-      <ListOrEmpty items={data.screeningResults.length ? data.screeningResults : data.latestScreening ? [data.latestScreening] : []} empty="Belum ada hasil screening.">
-        {(result) => <ScreeningResultCard key={result.id || result.dateLabel} result={result} />}
-      </ListOrEmpty>
+      {historyResults.length ? (
+        <ul className="screening-history-list">
+          {historyResults.map((result, index) => (
+            <ScreeningHistoryRow key={result.id || `${result.dateLabel}-${index}`} result={result} />
+          ))}
+        </ul>
+      ) : (
+        <EmptyCard text={latestResult ? "Belum ada tes sebelumnya." : "Belum ada hasil screening."} />
+      )}
     </div>
   );
 }
@@ -1253,21 +1276,41 @@ function ProfilePage({ data, demoMode, onRefresh, onError, onMessage, onLogout }
 }
 
 function RiskAlert({ alert }) {
+  const [isExpanded, setIsExpanded] = useState(true);
+  const detailsId = useId();
   const palette = alert.level === "urgent"
     ? [colors.highSeveritySoft, colors.highSeverity]
     : alert.level === "attention"
       ? [colors.peachSoft, colors.peach]
       : [colors.mintSoft, colors.mint];
   return (
-    <Card className="risk-card" style={{ background: palette[0] }}>
-      <div className="row">
-        <IconBadge icon="info" color={palette[1]} softColor="#fff" />
-        <div>
-          <h3>{alert.title}</h3>
-          <p>{alert.message}</p>
+    <Card className="risk-card" style={{ "--risk-accent": palette[1], background: palette[0] }}>
+      <div className="risk-card-header">
+        <div className="row risk-card-title">
+          <IconBadge icon="info" color={palette[1]} softColor="#fff" />
+          <div>
+            <h3>{alert.title}</h3>
+          </div>
+        </div>
+        <button
+          className="risk-card-toggle"
+          type="button"
+          aria-expanded={isExpanded}
+          aria-controls={detailsId}
+          onClick={() => setIsExpanded((expanded) => !expanded)}
+        >
+          <span>{isExpanded ? "Perkecil" : "Lihat detail"}</span>
+          <MaterialIcon name={isExpanded ? "expand_less" : "expand_more"} />
+        </button>
+      </div>
+      <div id={detailsId} className="risk-card-details" hidden={!isExpanded}>
+        <p className="risk-card-message">{alert.message}</p>
+        <div className="risk-note">
+          <strong>Langkah yang bisa dilakukan</strong>
+          <p>{alert.recommendation}</p>
         </div>
       </div>
-      <div className="risk-note">{alert.recommendation}</div>
+      {!isExpanded ? <p className="risk-card-collapsed-hint">Notifikasi diringkas. Buka detail untuk melihat saran dukungan.</p> : null}
     </Card>
   );
 }
@@ -1519,6 +1562,18 @@ function RecommendationCard({ item }) {
       <p className="description-text">{item.description}</p>
       <strong className="duration-label" style={{ color: colors.pink }}>{item.duration}</strong>
     </Card>
+  );
+}
+
+function ScreeningHistoryRow({ result }) {
+  return (
+    <li className="screening-history-row">
+      <IconBadge icon="calendar_month" color={colors.pink} softColor={colors.pinkSoft} />
+      <div className="screening-history-date">
+        <strong>{result.dayName || "Hari tidak tersedia"}</strong>
+        <span>{result.dateLabel || "Tanggal tidak tersedia"}</span>
+      </div>
+    </li>
   );
 }
 
