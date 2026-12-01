@@ -21,6 +21,7 @@ const bottomNav = navItems.filter((item) =>
   ["home", "mood", "screening", "community", "profile"].includes(item.id)
 );
 const quickMenu = navItems.filter((item) => item.id !== "home" && item.id !== "profile");
+const MIN_PASSWORD_LENGTH = 8;
 
 function lastItem(items) {
   return items && items.length ? items[items.length - 1] : undefined;
@@ -51,14 +52,14 @@ function containsSafetyMessage(value) {
 }
 
 const pageCopy = {
-  home: ["Dashboard MENTARI", "Ringkasan kondisi harian, konten edukasi, dan dukungan sekolah."],
-  mood: ["Jurnal Mood", "Luangkan satu menit untuk jujur pada perasaanmu hari ini."],
-  education: ["Edukasi", "Temukan materi ringan untuk membantu tetap ceria dan aman."],
-  screening: ["Screening", "Kenali dirimu lebih baik dengan pertanyaan DASS-21 sederhana."],
-  analytics: ["Dashboard Analitik", "Pantau tren mood, screening, dan aktivitas kesehatan mental."],
-  recommendation: ["Rekomendasi Personal", "Aktivitas, edukasi, dan strategi coping berdasarkan kondisi terakhirmu."],
-  community: ["Komunitas Sekolah", "Forum dukungan sebaya, edukasi, dan pengumuman kesehatan mental."],
-  profile: ["Profil Pengguna", "Kelola identitas, preferensi, dan ringkasan aktivitas."]
+  home: ["Beranda", "Ringkasan hari ini dan jalan pintas ke fitur utama."],
+  mood: ["Catat Mood", "Pilih perasaanmu hari ini. Catatan tambahan boleh dikosongkan."],
+  education: ["Edukasi", "Baca materi singkat tentang kesehatan mental."],
+  screening: ["Cek Kondisi", "Jawab pertanyaan berdasarkan perasaanmu selama 7 hari terakhir."],
+  analytics: ["Perkembangan", "Lihat perubahan mood dan aktivitasmu dari waktu ke waktu."],
+  recommendation: ["Saran untukmu", "Temukan langkah kecil yang bisa dicoba sesuai kondisimu."],
+  community: ["Komunitas", "Berbagi cerita dan dukungan dengan teman sekolah."],
+  profile: ["Profil Saya", "Perbarui informasi akun dan kata sandi."]
 };
 
 const iconFallbacks = {
@@ -74,6 +75,7 @@ const iconFallbacks = {
   check: "V",
   check_circle: "V",
   delete: "X",
+  error: "!",
   favorite: "F",
   groups: "K",
   home: "H",
@@ -103,6 +105,16 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(Boolean(initialToken));
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+
+  const showError = (nextError) => {
+    setMessage("");
+    setError(nextError);
+  };
+
+  const showMessage = (nextMessage) => {
+    setError("");
+    setMessage(nextMessage);
+  };
 
   const refreshData = async () => {
     if (!token && !getStoredToken()) return;
@@ -148,11 +160,12 @@ export default function App() {
   const handleLogin = async (email, password) => {
     setIsLoading(true);
     setError("");
+    setMessage("");
     try {
       const result = await login(email, password);
       setData(createEmptyUserData(result.profile));
       setToken(result.token);
-      setMessage(result.message || "Login berhasil.");
+      setMessage("Berhasil masuk. Selamat datang kembali.");
     } catch (err) {
       setError(err.message || "Login gagal.");
     } finally {
@@ -163,11 +176,12 @@ export default function App() {
   const handleRegister = async (payload) => {
     setIsLoading(true);
     setError("");
+    setMessage("");
     try {
       const result = await register(payload);
       setData(createEmptyUserData(result.profile));
       setToken(result.token);
-      setMessage(result.message || "Registrasi berhasil.");
+      setMessage("Akun berhasil dibuat. Selamat datang di MENTARI.");
     } catch (err) {
       setError(err.message || "Registrasi gagal.");
     } finally {
@@ -205,6 +219,7 @@ export default function App() {
       <AuthScreen
         error={error}
         isLoading={isLoading}
+        onClearError={() => setError("")}
         onLogin={handleLogin}
         onRegister={handleRegister}
       />
@@ -244,8 +259,8 @@ export default function App() {
               onOpenEducation={openEducationContent}
               onCloseEducationContent={() => setSelectedEducationContent(null)}
               onRefresh={refreshData}
-              onError={setError}
-              onMessage={setMessage}
+              onError={showError}
+              onMessage={showMessage}
               onLogout={handleLogout}
               setData={setData}
             />
@@ -261,9 +276,12 @@ export default function App() {
   );
 }
 
-function AuthScreen({ error, isLoading, onLogin, onRegister }) {
+function AuthScreen({ error, isLoading, onClearError, onLogin, onRegister }) {
   const [mode, setMode] = useState("login");
+  const [validationError, setValidationError] = useState("");
   const [schools, setSchools] = useState([]);
+  const [isLoadingSchools, setIsLoadingSchools] = useState(false);
+  const [schoolLoadAttempt, setSchoolLoadAttempt] = useState(0);
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -278,22 +296,75 @@ function AuthScreen({ error, isLoading, onLogin, onRegister }) {
 
   useEffect(() => {
     if (mode !== "register" || schools.length) return;
+    let cancelled = false;
+    setIsLoadingSchools(true);
+    setSchoolError("");
     loadSchools()
-      .then(setSchools)
-      .catch((err) => setSchoolError(err.message || "Gagal memuat daftar sekolah."));
-  }, [mode, schools.length]);
+      .then((loadedSchools) => {
+        if (cancelled) return;
+        setSchools(loadedSchools);
+        if (!loadedSchools.length) setSchoolError("Daftar sekolah belum tersedia. Coba muat ulang atau hubungi pengelola MENTARI.");
+      })
+      .catch((err) => {
+        if (!cancelled) setSchoolError(err.message || "Tidak dapat memuat daftar sekolah. Periksa koneksi, lalu coba lagi.");
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingSchools(false);
+      });
+
+    return () => { cancelled = true; };
+  }, [mode, schools.length, schoolLoadAttempt]);
 
   const selectedSchool = schools.find(s => s.id === Number(form.schoolId));
   const availableClassrooms = selectedSchool?.classrooms || [];
 
+  const changeMode = (nextMode) => {
+    setMode(nextMode);
+    setValidationError("");
+    onClearError();
+  };
+
+  const updateField = (field, value) => {
+    setForm((current) => ({ ...current, [field]: value }));
+    setValidationError("");
+  };
+
   const submit = (event) => {
     event.preventDefault();
+    onClearError();
+    setValidationError("");
+
+    if (mode === "register" && !form.name.trim()) {
+      setValidationError("Nama lengkap perlu diisi agar akunmu mudah dikenali.");
+      return;
+    }
+    if (mode === "register" && !form.schoolId) {
+      setValidationError("Pilih asal sekolah terlebih dahulu. Daftar kelas akan muncul setelah sekolah dipilih.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setValidationError("Masukkan email yang benar. Contoh: nama@sekolah.sch.id.");
+      return;
+    }
+    if (!form.password) {
+      setValidationError("Kata sandi perlu diisi.");
+      return;
+    }
+
     if (mode === "login") {
-      onLogin(form.email, form.password);
+      onLogin(form.email.trim(), form.password);
     } else {
+      if (form.password.length < MIN_PASSWORD_LENGTH) {
+        setValidationError(`Kata sandi minimal ${MIN_PASSWORD_LENGTH} karakter. Saat ini baru ${form.password.length} karakter.`);
+        return;
+      }
+      if (form.password !== form.passwordConfirmation) {
+        setValidationError("Konfirmasi kata sandi belum sama. Periksa kembali kedua kolom.");
+        return;
+      }
       onRegister({
-        name: form.name,
-        email: form.email,
+        name: form.name.trim(),
+        email: form.email.trim(),
         password: form.password,
         passwordConfirmation: form.passwordConfirmation,
         schoolId: form.schoolId ? Number(form.schoolId) : null,
@@ -304,7 +375,8 @@ function AuthScreen({ error, isLoading, onLogin, onRegister }) {
 
   const handleSchoolChange = (e) => {
     const newId = e.target.value;
-    setForm({ ...form, schoolId: newId, classroomId: "" });
+    setForm((current) => ({ ...current, schoolId: newId, classroomId: "" }));
+    setValidationError("");
   };
 
   return (
@@ -321,83 +393,127 @@ function AuthScreen({ error, isLoading, onLogin, onRegister }) {
         </div>
 
         <div className="form-tabs">
-          <button className={mode === "login" ? "active" : ""} onClick={() => setMode("login")}>Masuk</button>
-          <button className={mode === "register" ? "active" : ""} onClick={() => setMode("register")}>Daftar</button>
+          <button type="button" className={mode === "login" ? "active" : ""} onClick={() => changeMode("login")}>Masuk</button>
+          <button type="button" className={mode === "register" ? "active" : ""} onClick={() => changeMode("register")}>Daftar</button>
         </div>
 
-        {error ? <div className="inline-error">{error}</div> : null}
+        {error ? <div className="inline-error" role="alert">{error}</div> : null}
+        {validationError ? <div className="inline-error" role="alert">{validationError}</div> : null}
 
-        <form className="auth-form" onSubmit={submit}>
+        <form className="auth-form" onSubmit={submit} noValidate>
           {mode === "register" ? (
             <>
-              <input className="input" placeholder="Nama lengkap" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-
-              <div className="custom-select-wrapper">
-                <select className="input select-input" value={form.schoolId} onChange={handleSchoolChange}>
-                  <option value="">Pilih asal sekolah kamu</option>
-                  {schools.map((school) => (
-                    <option key={school.id} value={school.id}>{school.name}</option>
-                  ))}
-                </select>
-                <span className="select-icon"><MaterialIcon name="school" /></span>
+              <div className="auth-field">
+                <label className="field-label" htmlFor="register-name">Nama lengkap <span>(wajib)</span></label>
+                <input id="register-name" className="input" placeholder="Contoh: Alya Putri" autoComplete="name" value={form.name} onChange={(e) => updateField("name", e.target.value)} required />
               </div>
 
-              <div className="custom-select-wrapper">
-                <select
-                  className="input select-input"
-                  value={form.classroomId}
-                  onChange={(e) => setForm({ ...form, classroomId: e.target.value })}
-                  disabled={!form.schoolId || availableClassrooms.length === 0}
-                >
-                  <option value="">{!form.schoolId ? "Pilih sekolah dahulu" : availableClassrooms.length === 0 ? "Kelas belum tersedia" : "Pilih kelas kamu"}</option>
-                  {availableClassrooms.map((classroom) => (
-                    <option key={classroom.id} value={classroom.id}>{classroom.name}</option>
-                  ))}
-                </select>
-                <span className="select-icon"><MaterialIcon name="groups" /></span>
+              <div className="auth-field">
+                <label className="field-label" htmlFor="register-school">Asal sekolah <span>(wajib)</span></label>
+                <div className="custom-select-wrapper">
+                  <select id="register-school" className="input select-input" value={form.schoolId} onChange={handleSchoolChange} required disabled={isLoadingSchools || !schools.length}>
+                    <option value="">{isLoadingSchools ? "Memuat daftar sekolah..." : schools.length ? "Pilih sekolah" : "Daftar sekolah belum tersedia"}</option>
+                    {schools.map((school) => (
+                      <option key={school.id} value={school.id}>{school.name}</option>
+                    ))}
+                  </select>
+                  <span className="select-icon"><MaterialIcon name="school" /></span>
+                </div>
+                <small className="field-help">Wajib dipilih. Daftar kelas akan menyesuaikan sekolah ini.</small>
               </div>
 
-              {schoolError ? <small className="inline-error">{schoolError}</small> : null}
+              <div className="auth-field">
+                <label className="field-label" htmlFor="register-classroom">Kelas <span>(opsional)</span></label>
+                <div className="custom-select-wrapper">
+                  <select
+                    id="register-classroom"
+                    className="input select-input"
+                    value={form.classroomId}
+                    onChange={(e) => updateField("classroomId", e.target.value)}
+                    disabled={!form.schoolId || availableClassrooms.length === 0}
+                  >
+                    <option value="">{!form.schoolId ? "Pilih sekolah dahulu" : availableClassrooms.length === 0 ? "Kelas belum tersedia" : "Pilih kelas"}</option>
+                    {availableClassrooms.map((classroom) => (
+                      <option key={classroom.id} value={classroom.id}>{classroom.name}</option>
+                    ))}
+                  </select>
+                  <span className="select-icon"><MaterialIcon name="groups" /></span>
+                </div>
+              </div>
+
+              {schoolError ? (
+                <div className="inline-error school-load-error" role="alert">
+                  <span>{schoolError}</span>
+                  <button type="button" className="retry-inline" onClick={() => setSchoolLoadAttempt((attempt) => attempt + 1)}>Coba muat ulang</button>
+                </div>
+              ) : null}
             </>
           ) : null}
 
-          <input className="input" type="email" placeholder="Email sekolah/kampus" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-
-          <div className="password-input-wrapper">
-            <input
-              className="input"
-              type={form.showPassword ? "text" : "password"}
-              placeholder="Kata sandi"
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-            />
-            <button
-              type="button"
-              className="password-toggle"
-              onClick={() => setForm({ ...form, showPassword: !form.showPassword })}
-              aria-label={form.showPassword ? "Sembunyikan sandi" : "Lihat sandi"}
-            >
-              <MaterialIcon name={form.showPassword ? "visibility" : "visibility_off"} />
-            </button>
+          <div className="auth-field">
+            <label className="field-label" htmlFor="auth-email">Email <span>(wajib)</span></label>
+            <input id="auth-email" className="input" type="email" placeholder="nama@sekolah.sch.id" autoComplete="email" value={form.email} onChange={(e) => updateField("email", e.target.value)} required />
+            <small className="field-help">Gunakan email yang kamu daftarkan.</small>
           </div>
 
-          {mode === "register" ? (
+          <div className="auth-field">
+            <label className="field-label" htmlFor="auth-password">Kata sandi <span>(wajib)</span></label>
             <div className="password-input-wrapper">
               <input
+                id="auth-password"
                 className="input"
-                type={form.showConfirmPassword ? "text" : "password"}
-                placeholder="Konfirmasi kata sandi"
-                value={form.passwordConfirmation}
-                onChange={(e) => setForm({ ...form, passwordConfirmation: e.target.value })}
+                type={form.showPassword ? "text" : "password"}
+                placeholder={mode === "register" ? "Buat kata sandi" : "Masukkan kata sandi"}
+                autoComplete={mode === "register" ? "new-password" : "current-password"}
+                aria-describedby={mode === "register" ? "password-help" : undefined}
+                value={form.password}
+                onChange={(e) => updateField("password", e.target.value)}
+                required
               />
               <button
                 type="button"
                 className="password-toggle"
-                onClick={() => setForm({ ...form, showConfirmPassword: !form.showConfirmPassword })}
-                aria-label={form.showConfirmPassword ? "Sembunyikan sandi" : "Lihat sandi"}
+                onClick={() => setForm((current) => ({ ...current, showPassword: !current.showPassword }))}
+                aria-label={form.showPassword ? "Sembunyikan kata sandi" : "Lihat kata sandi"}
               >
-                <MaterialIcon name={form.showConfirmPassword ? "visibility" : "visibility_off"} />
+                <MaterialIcon name={form.showPassword ? "visibility" : "visibility_off"} />
               </button>
+            </div>
+            {mode === "register" ? (
+              <small id="password-help" className="field-help">
+                Minimal {MIN_PASSWORD_LENGTH} karakter; huruf, angka, atau simbol boleh digunakan. {form.password.length}/{MIN_PASSWORD_LENGTH} karakter
+                {form.password.length >= MIN_PASSWORD_LENGTH ? " — panjang sudah cukup." : " — tambahkan karakter sampai memenuhi batas."}
+              </small>
+            ) : null}
+          </div>
+
+          {mode === "register" ? (
+            <div className="auth-field">
+              <label className="field-label" htmlFor="auth-password-confirmation">Ulangi kata sandi <span>(wajib)</span></label>
+              <div className="password-input-wrapper">
+                <input
+                  id="auth-password-confirmation"
+                  className="input"
+                  type={form.showConfirmPassword ? "text" : "password"}
+                  placeholder="Ketik ulang kata sandi"
+                  autoComplete="new-password"
+                  aria-describedby="password-confirmation-help"
+                  value={form.passwordConfirmation}
+                  onChange={(e) => updateField("passwordConfirmation", e.target.value)}
+                  required
+                />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setForm((current) => ({ ...current, showConfirmPassword: !current.showConfirmPassword }))}
+                  aria-label={form.showConfirmPassword ? "Sembunyikan kata sandi" : "Lihat kata sandi"}
+                >
+                  <MaterialIcon name={form.showConfirmPassword ? "visibility" : "visibility_off"} />
+                </button>
+              </div>
+              <small id="password-confirmation-help" className={`field-help ${form.passwordConfirmation && form.password !== form.passwordConfirmation ? "field-help-error" : ""}`}>
+                {!form.passwordConfirmation ? "Ketik kata sandi yang sama seperti kolom sebelumnya." : form.password === form.passwordConfirmation ? "Kata sandi sudah cocok." : "Belum sama dengan kata sandi di atas."}
+              </small>
             </div>
           ) : null}
 
@@ -456,12 +572,12 @@ function TopBar({ activeItem, profile, isLoading, onRefresh, onLogout }) {
   return (
     <header className="topbar">
       <div>
-        <span className="eyebrow">Aplikasi Web</span>
+        <span className="eyebrow">MENTARI</span>
         <h2>{activeItem.label}</h2>
       </div>
       <div className="topbar-actions">
         <button className="connection-chip" onClick={onRefresh} disabled={isLoading}>
-          {isLoading ? "Memuat..." : "Refresh Data"}
+          {isLoading ? "Memuat..." : "Perbarui data"}
         </button>
         <button className="connection-chip danger" onClick={onLogout}>Keluar</button>
         <div className="profile-chip">
@@ -481,9 +597,13 @@ function TopBar({ activeItem, profile, isLoading, onRefresh, onLogout }) {
 function StatusBanner({ error, message, onClose }) {
   if (!error && !message) return null;
   return (
-    <div className={`status-banner ${error ? "error" : "success"}`}>
-      <span>{error || message}</span>
-      <button onClick={onClose} aria-label="Tutup notifikasi">×</button>
+    <div className={`status-banner ${error ? "error" : "success"}`} role={error ? "alert" : "status"} aria-live={error ? "assertive" : "polite"}>
+      <span className="status-banner-icon"><MaterialIcon name={error ? "error" : "check_circle"} /></span>
+      <div className="status-banner-copy">
+        <strong>{error ? "Belum berhasil" : "Berhasil"}</strong>
+        <p>{error || message}</p>
+      </div>
+      <button onClick={onClose} aria-label="Tutup notifikasi" title="Tutup notifikasi">×</button>
     </div>
   );
 }
@@ -601,9 +721,9 @@ function HomePage({ data, onNavigate, onOpenEducation }) {
         </div>
         <div className="hero-avatar">{data.profile.initial}</div>
         <div className="hero-stats">
-          <InfoPair icon="calendar_month" title="STREAK" value={`${data.profile.streakDays} Hari`} />
+          <InfoPair icon="calendar_month" title="Catatan beruntun" value={`${data.profile.streakDays} hari`} />
           <span className="hero-divider" />
-          <InfoPair icon="favorite" title="STATUS" value="Fokus" />
+          <InfoPair icon="favorite" title="Mood hari ini" value={todayMood?.label || "Belum dicatat"} />
         </div>
       </div>
 
@@ -614,12 +734,12 @@ function HomePage({ data, onNavigate, onOpenEducation }) {
           <div className="mood-orb">{todayMood?.emoji || "🙂"}</div>
           <div>
             <h3>Apa kabarmu hari ini?</h3>
-            <p>{todayMood?.label || "Belum ada check-in hari ini."}</p>
+            <p>{todayMood?.label || "Belum ada catatan mood hari ini."}</p>
           </div>
         </div>
         <small className="muted-label">Tren mood 7 hari terakhir</small>
         <MoodChart entries={data.moodEntries} compact />
-        <PrimaryButton onClick={() => onNavigate("mood")}>Check-in Mood</PrimaryButton>
+        <PrimaryButton onClick={() => onNavigate("mood")}>Catat mood hari ini</PrimaryButton>
       </Card>
 
       {personalizedRec && (
@@ -645,11 +765,11 @@ function HomePage({ data, onNavigate, onOpenEducation }) {
         {(content) => <EducationCard key={content.id || content.title} content={content} compact onOpen={onOpenEducation} />}
       </ListOrEmpty>
 
-      <SectionTitle title="Hasil Screening" action="Tes Lagi" onAction={() => onNavigate("screening")} />
+      <SectionTitle title="Hasil cek kondisi" action="Cek lagi" onAction={() => onNavigate("screening")} />
       {data.latestScreening ? (
         <ScreeningResultCard result={data.latestScreening} showRecommendation={false} />
       ) : (
-        <EmptyCard text="Belum ada hasil screening." />
+        <EmptyCard text="Kamu belum mengisi cek kondisi." />
       )}
 
       <SectionTitle title="Aktivitas Harian" action="Lihat" onAction={() => onNavigate("recommendation")} />
@@ -686,13 +806,13 @@ function HomePage({ data, onNavigate, onOpenEducation }) {
 }
 
 function MoodPage({ data, demoMode, onRefresh, onError, onMessage }) {
-  const [selectedMoodId, setSelectedMoodId] = useState(data.moodOptions[0]?.id);
+  const [selectedMoodId, setSelectedMoodId] = useState(null);
   const [note, setNote] = useState("");
   const [energy, setEnergy] = useState(5);
   const [stress, setStress] = useState(5);
   const [saving, setSaving] = useState(false);
 
-  const selectedMood = data.moodOptions.find((mood) => mood.id === selectedMoodId) ?? data.moodOptions[0];
+  const selectedMood = data.moodOptions.find((mood) => mood.id === selectedMoodId);
 
   const save = async () => {
     if (!selectedMood) return;
@@ -727,7 +847,10 @@ function MoodPage({ data, demoMode, onRefresh, onError, onMessage }) {
   return (
     <div className="page-stack">
       <ScreenTitle page="mood" />
-      <SectionTitle title="Bagaimana perasaanmu?" />
+      <SectionTitle title="1. Pilih perasaanmu" />
+      <p className="selection-guidance" role="status">
+        {selectedMood ? `Kamu memilih “${selectedMood.label}”. Lanjutkan dengan catatan atau langsung simpan.` : "Pilih satu jawaban yang paling mendekati perasaanmu saat ini."}
+      </p>
       <div className="mood-options">
         {data.moodOptions.map((mood) => (
           <button
@@ -735,6 +858,7 @@ function MoodPage({ data, demoMode, onRefresh, onError, onMessage }) {
             className={`mood-option ${selectedMoodId === mood.id ? "selected" : ""}`}
             style={{ "--accent": mood.color }}
             onClick={() => setSelectedMoodId(mood.id)}
+            aria-pressed={selectedMoodId === mood.id}
           >
             <span>{mood.emoji}</span>
             <strong>{mood.label}</strong>
@@ -744,11 +868,13 @@ function MoodPage({ data, demoMode, onRefresh, onError, onMessage }) {
       </div>
 
       <Card>
-        <label className="field-label" htmlFor="mood-note">Apa yang kamu pikirkan?</label>
+        <label className="field-label" htmlFor="mood-note">2. Catatan tambahan <span>(opsional)</span></label>
         <textarea id="mood-note" className="textarea" placeholder="Tulis catatan singkat..." value={note} onChange={(e) => setNote(e.target.value)} />
+        <small className="field-help">Ceritakan hal yang memengaruhi perasaanmu hari ini, jika kamu mau.</small>
         <SliderControl title="Level Energi" value={energy} setValue={setEnergy} color={colors.mint} />
         <SliderControl title="Level Stres" value={stress} setValue={setStress} color={colors.peach} />
-        <PrimaryButton onClick={save} disabled={saving}>{saving ? "Menyimpan..." : "Simpan Jurnal"}</PrimaryButton>
+        <PrimaryButton onClick={save} disabled={saving || !selectedMood}>{saving ? "Menyimpan..." : "Simpan catatan mood"}</PrimaryButton>
+        {!selectedMood ? <small className="field-help">Pilih perasaanmu terlebih dahulu untuk mengaktifkan tombol simpan.</small> : null}
       </Card>
 
       <SectionTitle title="Statistik & Riwayat" />
@@ -821,18 +947,19 @@ function ScreeningPage({ data, demoMode, onRefresh, onError, onMessage }) {
   const [answers, setAnswers] = useState({});
   const [saving, setSaving] = useState(false);
   const canSubmit = data.screeningQuestions.length > 0 && Object.keys(answers).length === data.screeningQuestions.length;
+  const remainingQuestions = Math.max(0, data.screeningQuestions.length - Object.keys(answers).length);
 
   const submit = async () => {
-    if (demoMode) return onMessage("Mode demo: hasil screening tidak dikirim ke API.");
-    if (!data.profile.canTakeScreening) return onError("Akses screening belum tersedia.");
+    if (demoMode) return onMessage("Mode demo: jawaban cek kondisi tidak dikirim.");
+    if (!data.profile.canTakeScreening) return onError("Akses cek kondisi belum tersedia.");
     setSaving(true);
     try {
       await submitScreening(answers);
       setAnswers({});
-      onMessage("Screening berhasil dikirim.");
+      onMessage("Jawaban cek kondisi berhasil dikirim.");
       onRefresh();
     } catch (err) {
-      onError(err.message || "Gagal mengirim screening.");
+      onError(err.message || "Jawaban belum berhasil dikirim. Coba lagi.");
     } finally {
       setSaving(false);
     }
@@ -848,11 +975,11 @@ function ScreeningPage({ data, demoMode, onRefresh, onError, onMessage }) {
               <IconBadge icon="bolt" color={colors.lavender} softColor="#fff" />
               <div>
                 <h3>Instruksi Cepat</h3>
-                <p>Jawab berdasarkan kondisi seminggu terakhir. Skala 0 berarti tidak pernah, 3 berarti sering.</p>
+                <p>Jawab semua pertanyaan berdasarkan seminggu terakhir. Pilih satu angka: 0 berarti tidak pernah, 3 berarti sering, dan 1–2 berada di antaranya.</p>
               </div>
             </div>
           </Card>
-          <ListOrEmpty items={data.screeningQuestions} empty="Pertanyaan screening belum tersedia.">
+          <ListOrEmpty items={data.screeningQuestions} empty="Pertanyaan belum tersedia saat ini.">
             {(question) => (
               <QuestionCard
                 key={question.id}
@@ -862,9 +989,12 @@ function ScreeningPage({ data, demoMode, onRefresh, onError, onMessage }) {
               />
             )}
           </ListOrEmpty>
+          <p className="form-progress" role="status">
+            {!data.screeningQuestions.length ? "Pertanyaan belum tersedia. Coba muat ulang nanti." : canSubmit ? "Semua pertanyaan sudah dijawab. Kamu bisa mengirim hasilnya." : `Sudah dijawab ${Object.keys(answers).length} dari ${data.screeningQuestions.length} pertanyaan. ${remainingQuestions} lagi.`}
+          </p>
           <div className="button-row">
             <PrimaryButton variant="outline" onClick={() => setAnswers({})}>Reset</PrimaryButton>
-            <PrimaryButton onClick={submit} disabled={!canSubmit || saving}>{saving ? "Mengirim..." : "Simpan Hasil"}</PrimaryButton>
+            <PrimaryButton onClick={submit} disabled={!canSubmit || saving}>{saving ? "Mengirim..." : "Kirim jawaban"}</PrimaryButton>
           </div>
         </>
       ) : (
@@ -872,9 +1002,9 @@ function ScreeningPage({ data, demoMode, onRefresh, onError, onMessage }) {
           <div className="screening-lock-head">
             <IconBadge icon="check_circle" color={colors.mint} softColor="#fff" />
             <div>
-              <span className="screening-lock-pill">Akses terkunci</span>
-              <h3>Screening sudah selesai</h3>
-              <p>Hubungi admin sekolah atau guru BK jika memerlukan akses tes ulang.</p>
+              <span className="screening-lock-pill">Sudah diisi</span>
+              <h3>Kamu sudah mengisi cek kondisi</h3>
+              <p>Hubungi pengelola sekolah atau guru BK jika perlu mengisi ulang.</p>
             </div>
           </div>
           <div className="screening-lock-note">
@@ -884,8 +1014,8 @@ function ScreeningPage({ data, demoMode, onRefresh, onError, onMessage }) {
         </Card>
       )}
 
-      <SectionTitle title="Riwayat Screening" />
-      <ListOrEmpty items={data.screeningResults.length ? data.screeningResults : data.latestScreening ? [data.latestScreening] : []} empty="Belum ada hasil screening.">
+      <SectionTitle title="Riwayat cek kondisi" />
+      <ListOrEmpty items={data.screeningResults.length ? data.screeningResults : data.latestScreening ? [data.latestScreening] : []} empty="Belum ada hasil cek kondisi.">
         {(result) => <ScreeningResultCard key={result.id || result.dateLabel} result={result} />}
       </ListOrEmpty>
     </div>
@@ -904,17 +1034,17 @@ function AnalyticsPage({ data }) {
           <IconBadge icon="monitoring" color={colors.peach} softColor={colors.peachSoft} />
           <div>
             <h3>Ringkasan aktivitas</h3>
-            <p>Data analitik mengikuti mood, screening, edukasi, dan interaksi komunitas terbaru.</p>
+            <p>Ringkasan ini mengikuti catatan mood, cek kondisi, dan aktivitasmu.</p>
           </div>
         </div>
         <div className="analytics-overview-meta">
           <span>
             <strong>{recentMoodCount}</strong>
-            <small>Check-in 7 hari</small>
+            <small>Catatan mood 7 hari</small>
           </span>
           <span>
             <strong>{latestSeverity}</strong>
-            <small>Screening terakhir</small>
+            <small>Cek kondisi terakhir</small>
           </span>
         </div>
       </Card>
@@ -926,7 +1056,7 @@ function AnalyticsPage({ data }) {
           <IconBadge icon="trending_up" color={colors.pink} softColor={colors.pinkSoft} />
           <div>
             <h3>Tren mood mingguan</h3>
-            <p>{recentMoodCount} check-in terbaru dari server.</p>
+            <p>{recentMoodCount} catatan mood dalam 7 hari terakhir.</p>
           </div>
         </div>
         <MoodChart entries={data.moodEntries} />
@@ -958,7 +1088,7 @@ function RecommendationPage({ data }) {
       ) : null}
 
       <SectionTitle title="Aktivitas Harian" />
-      <ListOrEmpty items={data.recommendations} empty="Belum ada rekomendasi dari server.">
+      <ListOrEmpty items={data.recommendations} empty="Belum ada saran untukmu saat ini.">
         {(item) => <RecommendationCard key={item.id || item.title} item={item} />}
       </ListOrEmpty>
     </div>
@@ -1037,10 +1167,10 @@ function CommunityEmptyCard({ isLoading, onRefresh }) {
     <Card className="community-empty-card">
       <IconBadge icon="groups" color={colors.lavender} softColor={colors.lavenderSoft} />
       <div>
-        <h3>{isLoading ? "Memuat postingan..." : "Belum ada postingan komunitas"}</h3>
-        <p>{isLoading ? "Data komunitas sedang disinkronkan." : "Jika postingan sudah ada di server, muat ulang data untuk menyinkronkan feed."}</p>
+        <h3>{isLoading ? "Memuat cerita..." : "Belum ada cerita di komunitas"}</h3>
+        <p>{isLoading ? "Cerita sedang diperbarui." : "Muat ulang untuk melihat cerita terbaru."}</p>
       </div>
-      {!isLoading ? <PrimaryButton variant="outline" onClick={onRefresh}>Muat ulang postingan</PrimaryButton> : null}
+      {!isLoading ? <PrimaryButton variant="outline" onClick={onRefresh}>Muat ulang cerita</PrimaryButton> : null}
     </Card>
   );
 }
@@ -1062,9 +1192,11 @@ function ProfilePage({ data, demoMode, onRefresh, onError, onMessage, onLogout }
   }, [data.profile]);
 
   const saveProfile = async () => {
+    if (!form.name.trim()) return onError("Nama lengkap perlu diisi.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return onError("Masukkan email dengan format yang benar. Contoh: nama@sekolah.sch.id.");
     if (demoMode) return onMessage("Mode demo: profil tidak dikirim ke API.");
     try {
-      await updateProfile(form);
+      await updateProfile({ ...form, name: form.name.trim(), email: form.email.trim() });
       onMessage("Profil berhasil diperbarui.");
       onRefresh();
     } catch (err) {
@@ -1073,6 +1205,9 @@ function ProfilePage({ data, demoMode, onRefresh, onError, onMessage, onLogout }
   };
 
   const savePassword = async () => {
+    if (!passwordForm.currentPassword) return onError("Masukkan kata sandi lama terlebih dahulu.");
+    if (passwordForm.password.length < MIN_PASSWORD_LENGTH) return onError(`Kata sandi baru minimal ${MIN_PASSWORD_LENGTH} karakter.`);
+    if (passwordForm.password !== passwordForm.passwordConfirmation) return onError("Konfirmasi kata sandi belum sama. Periksa kembali kedua kolom.");
     if (demoMode) return onMessage("Mode demo: kata sandi tidak dikirim ke API.");
     try {
       await changePassword(passwordForm);
@@ -1097,17 +1232,21 @@ function ProfilePage({ data, demoMode, onRefresh, onError, onMessage, onLogout }
 
       <Card>
         <SectionTitle title="Ubah profil" />
-        <input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-        <input className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-        <input className="input" value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })} />
+        <div className="form-fields">
+          <label className="auth-field"><span className="field-label">Nama lengkap</span><input className="input" autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+          <label className="auth-field"><span className="field-label">Email</span><input className="input" type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
+          <label className="auth-field"><span className="field-label">Tingkat</span><input className="input" value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })} /></label>
+        </div>
         <PrimaryButton onClick={saveProfile}>Simpan profil</PrimaryButton>
       </Card>
 
       <Card>
         <SectionTitle title="Ganti kata sandi" />
-        <input className="input" type="password" placeholder="Kata sandi lama" value={passwordForm.currentPassword} onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })} />
-        <input className="input" type="password" placeholder="Kata sandi baru" value={passwordForm.password} onChange={(e) => setPasswordForm({ ...passwordForm, password: e.target.value })} />
-        <input className="input" type="password" placeholder="Konfirmasi kata sandi baru" value={passwordForm.passwordConfirmation} onChange={(e) => setPasswordForm({ ...passwordForm, passwordConfirmation: e.target.value })} />
+        <div className="form-fields">
+          <label className="auth-field"><span className="field-label">Kata sandi lama</span><input className="input" type="password" autoComplete="current-password" placeholder="Masukkan kata sandi yang sekarang" value={passwordForm.currentPassword} onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })} /></label>
+          <label className="auth-field"><span className="field-label">Kata sandi baru</span><input className="input" type="password" autoComplete="new-password" placeholder="Buat kata sandi baru" value={passwordForm.password} onChange={(e) => setPasswordForm({ ...passwordForm, password: e.target.value })} /><small className="field-help">Minimal {MIN_PASSWORD_LENGTH} karakter. {passwordForm.password.length}/{MIN_PASSWORD_LENGTH} karakter.</small></label>
+          <label className="auth-field"><span className="field-label">Ulangi kata sandi baru</span><input className="input" type="password" autoComplete="new-password" placeholder="Ketik ulang kata sandi baru" value={passwordForm.passwordConfirmation} onChange={(e) => setPasswordForm({ ...passwordForm, passwordConfirmation: e.target.value })} /><small className={`field-help ${passwordForm.passwordConfirmation && passwordForm.password !== passwordForm.passwordConfirmation ? "field-help-error" : ""}`}>{!passwordForm.passwordConfirmation ? "Pastikan sama dengan kata sandi baru." : passwordForm.password === passwordForm.passwordConfirmation ? "Kata sandi sudah cocok." : "Belum sama dengan kata sandi baru."}</small></label>
+        </div>
         <PrimaryButton onClick={savePassword}>Ubah kata sandi</PrimaryButton>
       </Card>
 
@@ -1118,8 +1257,8 @@ function ProfilePage({ data, demoMode, onRefresh, onError, onMessage, onLogout }
       <Card>
         <InfoListRow icon="school" title="Status" value={data.profile.level || "-"} color={colors.lavender} />
         <InfoListRow icon="notifications" title="Notifikasi" value="Siap menerima pembaruan" color={colors.peach} />
-        <InfoListRow icon="calendar_month" title="Check-in beruntun" value={`${data.profile.streakDays} hari`} color={colors.pink} />
-        <InfoListRow icon="shield" title="Privasi" value="Terhubung ke server MENTARI" color={colors.mint} />
+        <InfoListRow icon="calendar_month" title="Catatan beruntun" value={`${data.profile.streakDays} hari`} color={colors.pink} />
+        <InfoListRow icon="shield" title="Privasi" value="Data terhubung ke MENTARI" color={colors.mint} />
       </Card>
 
       <PrimaryButton variant="outline" onClick={onLogout}>Keluar dari akun</PrimaryButton>
@@ -1403,7 +1542,7 @@ function ScreeningResultCard({ result, showRecommendation = true }) {
       <div className="row">
         <IconBadge icon="monitoring" color={colors.pink} softColor={colors.lavenderSoft} />
         <div>
-          <h3>Hasil Screening</h3>
+          <h3>Hasil cek kondisi</h3>
           <p>{result.dateLabel}</p>
         </div>
       </div>
@@ -1415,9 +1554,9 @@ function ScreeningResultCard({ result, showRecommendation = true }) {
         <PersonalizedRecommendationCard item={result.recommendation} heading="Rekomendasi Personalisasi" />
       ) : null}
       <div className="medical-note">
-        <strong>DISCLAIMER MEDIS</strong>
+        <strong>CATATAN PENTING</strong>
         <span>
-          Hasil ini adalah alat pemantauan mandiri dan BUKAN merupakan diagnosis klinis medis. Jika Anda merasa sangat tertekan atau berpikir untuk menyakiti diri sendiri, segera hubungi profesional kesehatan atau layanan darurat terdekat.
+          Hasil ini membantu pemantauan diri, bukan diagnosis medis. Jika kamu merasa sangat tertekan atau berpikir untuk menyakiti diri, segera hubungi tenaga kesehatan atau layanan darurat terdekat.
         </span>
       </div>
     </Card>
@@ -1540,13 +1679,15 @@ function MiniMoodCalendar({ entries }) {
 }
 
 function SliderControl({ title, value, setValue, color }) {
+  const id = `slider-${title.toLowerCase().replace(/\s+/g, "-")}`;
   return (
     <div className="slider-preview">
       <div>
-        <strong>{title}</strong>
+        <label className="field-label" htmlFor={id}>{title}</label>
         <span style={{ color, background: `${color}18` }}>{value}</span>
       </div>
-      <input type="range" min="0" max="10" value={value} onChange={(e) => setValue(Number(e.target.value))} style={{ accentColor: color }} />
+      <input id={id} type="range" min="0" max="10" value={value} onChange={(e) => setValue(Number(e.target.value))} style={{ accentColor: color }} aria-label={title} aria-valuetext={`${value} dari 10`} />
+      <div className="range-hints"><span>0 · rendah</span><span>10 · tinggi</span></div>
     </div>
   );
 }
@@ -1558,7 +1699,7 @@ function QuestionCard({ question, selected, onSelect }) {
       <p className="question-text">{question.text}</p>
       <div className="score-buttons">
         {[0, 1, 2, 3].map((score) => (
-          <button key={score} className={selected === score ? "selected" : ""} onClick={() => onSelect(score)}>{score}</button>
+          <button key={score} className={selected === score ? "selected" : ""} onClick={() => onSelect(score)} aria-label={`Pertanyaan ${question.number}, nilai ${score} dari 3`}>{score}</button>
         ))}
       </div>
     </Card>
@@ -1620,7 +1761,7 @@ function PhonePreview({ activePage, data, setActivePage }) {
               <strong>{data.profile.name}</strong>
               <div className="phone-hero-meta">
                 <MaterialIcon name="calendar_month" />
-                {data.profile.streakDays} Hari ·
+                {data.profile.streakDays} hari beruntun ·
                 <MaterialIcon name="favorite" filled />
                 Fokus
               </div>
@@ -1628,7 +1769,7 @@ function PhonePreview({ activePage, data, setActivePage }) {
             <div className="phone-card">
               <span className="phone-mood">{latestMood?.emoji || "🙂"}</span>
               <strong>Apa kabarmu hari ini?</strong>
-              <small>{latestMood?.label || "Yuk check-in."}</small>
+              <small>{latestMood?.label || "Catat mood hari ini."}</small>
             </div>
             <div className="phone-grid">
               {quickMenu.slice(0, 4).map((nav) => <span key={nav.id}><IconGlyph icon={nav.icon} /><small>{nav.label}</small></span>)}
