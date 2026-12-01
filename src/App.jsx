@@ -553,8 +553,8 @@ function MobileHeader({ activeItem, profile, isLoading, onRefresh, onLogout }) {
   return (
     <header className="mobile-header">
       <div className="mobile-header-title">
-        <span>{activeItem.label}</span>
-        <small>{profile.name}</small>
+        <span>{activeItem.id === "home" ? "MENTARI" : activeItem.label}</span>
+        <small>{activeItem.id === "home" ? "Ruang sehatmu" : profile.name}</small>
       </div>
       <div className="mobile-header-actions">
         <button
@@ -709,9 +709,9 @@ function HomePage({ data, onNavigate, onOpenEducation }) {
     <div className="page-stack home-page-stack">
       <div className="home-hero">
         <div className="home-hero-copy">
-          <span className="home-hero-eyebrow">RUANG PERSONAL</span>
+          <span className="home-hero-eyebrow">RINGKASAN HARI INI</span>
           <h2>Halo, {data.profile.name}</h2>
-          <p>Mulai dari check-in singkat untuk mengenali perasaanmu.</p>
+          <p>Mulai dengan mengenali perasaanmu hari ini.</p>
         </div>
         <div className="hero-avatar" aria-hidden="true">
           {data.profile.initial}
@@ -719,7 +719,7 @@ function HomePage({ data, onNavigate, onOpenEducation }) {
         <div className="hero-stats">
           <InfoPair icon="calendar_month" title="KONSISTENSI" value={`${data.profile.streakDays} Hari`} />
           <span className="hero-divider" />
-          <InfoPair icon="favorite" title="STATUS HARI INI" value="Fokus" />
+          <InfoPair icon="favorite" title="MOOD TERAKHIR" value={todayMood?.label || "Belum check-in"} />
         </div>
       </div>
 
@@ -736,17 +736,10 @@ function HomePage({ data, onNavigate, onOpenEducation }) {
         </div>
         <small className="muted-label">Tren mood 7 hari terakhir</small>
         <MoodChart entries={data.moodEntries} compact />
-        <PrimaryButton onClick={() => onNavigate("mood")}>Check-in Mood</PrimaryButton>
+        <PrimaryButton onClick={() => onNavigate("mood")}>Isi check-in mood</PrimaryButton>
       </Card>
 
-      {personalizedRec && (
-        <>
-          <SectionTitle title="Rekomendasi Personal" action="Detail" onAction={() => onNavigate("recommendation")} />
-          <PersonalizedRecommendationCard item={personalizedRec} heading="Rekomendasi untuk kamu" />
-        </>
-      )}
-
-      <SectionTitle title="Menu Utama" />
+      <SectionTitle title="Akses cepat" />
       <div className="feature-grid">
         {quickMenu.map((item) => (
           <button key={item.id} className="feature-tile" onClick={() => onNavigate(item.id)} style={{ "--accent": item.color }}>
@@ -756,6 +749,13 @@ function HomePage({ data, onNavigate, onOpenEducation }) {
           </button>
         ))}
       </div>
+
+      {personalizedRec && (
+        <>
+          <SectionTitle title="Rekomendasi Personal" action="Detail" onAction={() => onNavigate("recommendation")} />
+          <PersonalizedRecommendationCard item={personalizedRec} heading="Rekomendasi untuk kamu" />
+        </>
+      )}
 
       <SectionTitle title="Edukasi Untukmu" action="Lihat semua" onAction={() => onNavigate("education")} />
       <ListOrEmpty items={data.educationContents.slice(0, 3)} empty="Belum ada konten edukasi.">
