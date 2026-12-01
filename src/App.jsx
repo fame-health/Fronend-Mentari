@@ -285,6 +285,12 @@ function AuthScreen({ error, isLoading, onLogin, onRegister }) {
   });
   const [schoolError, setSchoolError] = useState("");
   const [confirmPasswordTouched, setConfirmPasswordTouched] = useState(false);
+  const passwordHasMinLength = form.password.length >= 8;
+  const passwordHasLetter = /[a-z]/i.test(form.password);
+  const passwordHasNumber = /\d/.test(form.password);
+  const passwordRequirementsMet = passwordHasMinLength && passwordHasLetter && passwordHasNumber;
+  const registrationPasswordReady = passwordRequirementsMet
+    && form.passwordConfirmation === form.password;
   const passwordMismatch = mode === "register"
     && confirmPasswordTouched
     && form.password !== form.passwordConfirmation;
@@ -386,6 +392,9 @@ function AuthScreen({ error, isLoading, onLogin, onRegister }) {
               name="password"
               type={form.showPassword ? "text" : "password"}
               autoComplete={mode === "login" ? "current-password" : "new-password"}
+              minLength={mode === "register" ? 8 : undefined}
+              required={mode === "register"}
+              aria-describedby={mode === "register" ? "password-requirements" : undefined}
               placeholder="Kata sandi"
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
@@ -401,6 +410,23 @@ function AuthScreen({ error, isLoading, onLogin, onRegister }) {
           </div>
 
           {mode === "register" ? (
+            <ul id="password-requirements" className="password-requirements" aria-label="Kriteria kata sandi">
+              <li className={passwordHasMinLength ? "met" : ""}>
+                <MaterialIcon name={passwordHasMinLength ? "check_circle" : "radio_button_unchecked"} />
+                Minimal 8 karakter
+              </li>
+              <li className={passwordHasLetter ? "met" : ""}>
+                <MaterialIcon name={passwordHasLetter ? "check_circle" : "radio_button_unchecked"} />
+                Memiliki setidaknya 1 huruf
+              </li>
+              <li className={passwordHasNumber ? "met" : ""}>
+                <MaterialIcon name={passwordHasNumber ? "check_circle" : "radio_button_unchecked"} />
+                Memiliki setidaknya 1 angka
+              </li>
+            </ul>
+          ) : null}
+
+          {mode === "register" ? (
             <div className="password-input-wrapper">
               <input
                 className="input"
@@ -411,6 +437,7 @@ function AuthScreen({ error, isLoading, onLogin, onRegister }) {
                 aria-invalid={passwordMismatch}
                 aria-describedby={passwordMismatch ? "password-confirmation-error" : undefined}
                 autoComplete="new-password"
+                required
                 value={form.passwordConfirmation}
                 onBlur={() => setConfirmPasswordTouched(true)}
                 onChange={(e) => {
@@ -434,7 +461,10 @@ function AuthScreen({ error, isLoading, onLogin, onRegister }) {
             </small>
           ) : null}
 
-          <button className="button" disabled={isLoading}>
+          <button
+            className="button"
+            disabled={isLoading || (mode === "register" && !registrationPasswordReady)}
+          >
             {isLoading ? "Memproses..." : mode === "login" ? "Masuk ke dashboard" : "Buat akun"}
           </button>
         </form>

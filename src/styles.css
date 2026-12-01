@@ -2098,6 +2098,36 @@ select.input {
   gap: 12px;
 }
 
+.password-requirements {
+  display: grid;
+  gap: 5px;
+  margin: -5px 0 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  list-style: none;
+}
+
+.password-requirements li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.password-requirements .material-symbols-rounded {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.password-requirements li.met {
+  color: #15803d;
+}
+
+.password-requirements li.met .material-symbols-rounded {
+  color: #15803d;
+}
+
 .inline-error {
   padding: 10px 12px;
   border-radius: 14px;
