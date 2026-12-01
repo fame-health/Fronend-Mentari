@@ -53,6 +53,6 @@ frontend/
 - Folder `dist/` sengaja boleh masuk Git karena hosting target tidak melakukan
   build otomatis.
 - Folder `node_modules/`, `.vite/`, dan `.env.local` tidak perlu masuk Git.
-- URL API default saat ini: `https://bookperdi.my.id/api/v1`.
+- URL API default saat ini: `https://mentarimentalhealth.com/api/v1`.
 - Kalau URL API berubah, ubah `VITE_API_BASE_URL`, lalu jalankan ulang
   `npm run build` dan upload lagi isi `dist/`.

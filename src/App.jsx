@@ -31,7 +31,7 @@ function getAnalysisAccentColor(analysis) {
   if (severity === "normal") return colors.mint;
   if (severity === "mild") return colors.lavender;
   if (severity === "moderate") return colors.sun;
-  if (severity === "severe" || severity === "extremely_severe") return "#B3261E";
+  if (severity === "severe" || severity === "extremely_severe") return colors.highSeverity;
   return colors.pink;
 }
 
@@ -90,7 +90,8 @@ const iconFallbacks = {
   search: "S",
   sentiment_satisfied: "M",
   shield: "S",
-  trending_up: "^"
+  trending_up: "^",
+  send: "K"
 };
 
 export default function App() {
@@ -436,10 +437,16 @@ function Sidebar({ activePage, onNavigate }) {
 function Brand() {
   return (
     <div className="brand">
-      <div className="brand-mark"><MaterialIcon name="favorite" filled /></div>
+      <div className="brand-logo-container">
+        <img src="/logo.png" alt="MENTARI Logo" className="brand-logo" />
+      </div>
       <div>
         <h1>MENTARI</h1>
-        <p>Mental Health Monitoring</p>
+        <p>
+          Pemantauan Kesehatan Mental
+          <br />
+          Remaja Berbasis Digitalisasi
+        </p>
       </div>
     </div>
   );
@@ -458,7 +465,9 @@ function TopBar({ activeItem, profile, isLoading, onRefresh, onLogout }) {
         </button>
         <button className="connection-chip danger" onClick={onLogout}>Keluar</button>
         <div className="profile-chip">
-          <span className="avatar">{profile.initial}</span>
+          <div className="avatar-container">
+             <span className="avatar">{profile.initial}</span>
+          </div>
           <span>
             <strong>{profile.name}</strong>
             <small>{profile.school}</small>
@@ -649,17 +658,26 @@ function HomePage({ data, onNavigate, onOpenEducation }) {
           <Card
             key={item.id || item.title}
             className="recommendation-card-compact"
-            style={{ "--accent": item.accentColor, background: `${item.accentColor}1a`, border: "none" }}
+            style={{ "--accent": item.accentColor }}
             onClick={() => onNavigate("recommendation")}
             as="button"
+            type="button"
           >
-            <div className="row">
+            <div className="recommendation-card-compact-main">
               <IconBadge icon="favorite" color={item.accentColor} softColor="#fff" />
               <div className="text-left">
-                <h3 className="text-bold">{item.title}</h3>
-                <p className="line-clamp-2">{item.description}</p>
+                <div className="recommendation-preview-meta">
+                  <span>{item.category || "Aktivitas"}</span>
+                  {item.duration ? <span>{item.duration}</span> : null}
+                </div>
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
               </div>
             </div>
+            <span className="card-action-link">
+              Lihat aktivitas
+              <MaterialIcon name="arrow_forward" />
+            </span>
           </Card>
         )}
       </ListOrEmpty>
@@ -851,9 +869,17 @@ function ScreeningPage({ data, demoMode, onRefresh, onError, onMessage }) {
         </>
       ) : (
         <Card className="screening-locked">
-          <div className="row">
+          <div className="screening-lock-head">
             <IconBadge icon="check_circle" color={colors.mint} softColor="#fff" />
-            <p>Kamu sudah menyelesaikan screening. Hubungi admin jika memerlukan akses tes ulang.</p>
+            <div>
+              <span className="screening-lock-pill">Akses terkunci</span>
+              <h3>Screening sudah selesai</h3>
+              <p>Hubungi admin sekolah atau guru BK jika memerlukan akses tes ulang.</p>
+            </div>
+          </div>
+          <div className="screening-lock-note">
+            <MaterialIcon name="info" />
+            <span>Riwayat hasil tetap tersedia di bawah.</span>
           </div>
         </Card>
       )}
@@ -867,18 +893,40 @@ function ScreeningPage({ data, demoMode, onRefresh, onError, onMessage }) {
 }
 
 function AnalyticsPage({ data }) {
+  const recentMoodCount = data.moodEntries.slice(-7).length;
+  const latestSeverity = data.latestScreening?.analysis?.severityLabel || data.latestScreening?.scores?.[0]?.severity || "-";
+
   return (
     <div className="page-stack">
       <ScreenTitle page="analytics" />
+      <Card className="analytics-overview-card">
+        <div className="row">
+          <IconBadge icon="monitoring" color={colors.peach} softColor={colors.peachSoft} />
+          <div>
+            <h3>Ringkasan aktivitas</h3>
+            <p>Data analitik mengikuti mood, screening, edukasi, dan interaksi komunitas terbaru.</p>
+          </div>
+        </div>
+        <div className="analytics-overview-meta">
+          <span>
+            <strong>{recentMoodCount}</strong>
+            <small>Check-in 7 hari</small>
+          </span>
+          <span>
+            <strong>{latestSeverity}</strong>
+            <small>Screening terakhir</small>
+          </span>
+        </div>
+      </Card>
       <div className="stat-grid">
         {data.activityStats.map((stat) => <MetricCard key={stat.label} stat={stat} />)}
       </div>
-      <Card>
+      <Card className="analytics-chart-card">
         <div className="row">
           <IconBadge icon="trending_up" color={colors.pink} softColor={colors.pinkSoft} />
           <div>
             <h3>Tren mood mingguan</h3>
-            <p>{data.moodEntries.slice(-7).length} check-in terbaru dari server.</p>
+            <p>{recentMoodCount} check-in terbaru dari server.</p>
           </div>
         </div>
         <MoodChart entries={data.moodEntries} />
@@ -917,7 +965,7 @@ function RecommendationPage({ data }) {
   );
 }
 
-function CommunityPage({ data, demoMode, onRefresh, onError, onMessage }) {
+function CommunityPage({ data, demoMode, isLoading, onRefresh, onError, onMessage }) {
   const [postText, setPostText] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -954,7 +1002,7 @@ function CommunityPage({ data, demoMode, onRefresh, onError, onMessage }) {
         <MaterialIcon name="shield" />
         <p>Aturan Komunitas: gunakan bahasa sopan. Dilarang melakukan perundungan atau menyebar hoaks.</p>
       </div>
-      <Card>
+      <Card className="community-composer-card">
         <div className="row">
           <IconBadge icon="chat_bubble" color={colors.lavender} softColor={colors.lavenderSoft} />
           <div>
@@ -963,12 +1011,37 @@ function CommunityPage({ data, demoMode, onRefresh, onError, onMessage }) {
           </div>
         </div>
         <textarea className="textarea" placeholder="Tulis dukungan atau refleksi..." value={postText} onChange={(e) => setPostText(e.target.value)} />
-        <PrimaryButton onClick={submit} disabled={saving}>{saving ? "Mengirim..." : "Kirim ke komunitas"}</PrimaryButton>
+        <div className="composer-footer">
+          <span className="char-count">{postText.trim().length} karakter</span>
+          <PrimaryButton onClick={submit} disabled={saving || !postText.trim()}>
+            <MaterialIcon name="send" />
+            {saving ? "Mengirim..." : "Kirim ke komunitas"}
+          </PrimaryButton>
+        </div>
       </Card>
-      <ListOrEmpty items={data.communityPosts} empty="Belum ada postingan komunitas.">
-        {(post) => <CommunityPostCard key={post.id} post={post} onLike={() => like(post)} />}
-      </ListOrEmpty>
+      {data.communityPosts.length ? (
+        <div className="list-stack community-feed">
+          {data.communityPosts.map((post) => (
+            <CommunityPostCard key={post.id || `${post.author}-${post.timeLabel}`} post={post} onLike={() => like(post)} />
+          ))}
+        </div>
+      ) : (
+        <CommunityEmptyCard isLoading={isLoading} onRefresh={onRefresh} />
+      )}
     </div>
+  );
+}
+
+function CommunityEmptyCard({ isLoading, onRefresh }) {
+  return (
+    <Card className="community-empty-card">
+      <IconBadge icon="groups" color={colors.lavender} softColor={colors.lavenderSoft} />
+      <div>
+        <h3>{isLoading ? "Memuat postingan..." : "Belum ada postingan komunitas"}</h3>
+        <p>{isLoading ? "Data komunitas sedang disinkronkan." : "Jika postingan sudah ada di server, muat ulang data untuk menyinkronkan feed."}</p>
+      </div>
+      {!isLoading ? <PrimaryButton variant="outline" onClick={onRefresh}>Muat ulang postingan</PrimaryButton> : null}
+    </Card>
   );
 }
 
@@ -1199,9 +1272,9 @@ function EducationCard({ content, compact = false, onOpen }) {
 }
 
 function PersonalizedRecommendationCard({ item, heading = "Rekomendasi personal" }) {
-  const accent = item.isHighSeverity ? "#B3261E" : item.accentColor;
-  const background = item.isHighSeverity ? "#FFF4F4" : `${item.accentColor}1a`;
-  const borderColor = item.isHighSeverity ? "#FFC8C8" : "rgba(237, 230, 239, 0.72)";
+  const accent = item.isHighSeverity ? colors.highSeverity : item.accentColor;
+  const background = item.isHighSeverity ? colors.highSeveritySoft : `${item.accentColor}1a`;
+  const borderColor = item.isHighSeverity ? colors.highSeverityLine : "rgba(237, 230, 239, 0.72)";
 
   return (
     <Card
@@ -1260,8 +1333,8 @@ function ScreeningAnalysisCard({ analysis, heading = "Analisis Data", showMainPo
       className={`screening-analysis-card ${highSeverity ? "high-severity" : ""}`}
       style={{
         "--accent": accent,
-        background: highSeverity ? "#FFF4F4" : `${accent}1a`,
-        borderColor: highSeverity ? "#FFC8C8" : "rgba(237, 230, 239, 0.72)"
+        background: highSeverity ? colors.highSeveritySoft : `${accent}1a`,
+        borderColor: highSeverity ? colors.highSeverityLine : "rgba(237, 230, 239, 0.72)"
       }}
     >
       <div className="recommendation-head">

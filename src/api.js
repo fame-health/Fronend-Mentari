@@ -1,6 +1,6 @@
 import { cloneData, colors, createEmptyUserData, emptyActivityStats } from "./mockData";
 
-const DEFAULT_BASE_URL = "https://bookperdi.my.id/api/v1";
+const DEFAULT_BASE_URL = "https://mentarimentalhealth.com/api/v1";
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || DEFAULT_BASE_URL).replace(/\/+$/, "");
 const TOKEN_KEY = "mentari_web_token";
 
@@ -113,7 +113,7 @@ export async function loadMentariData() {
     apiRequest("screening/results"),
     loadEducation(),
     apiRequest("recommendations"),
-    apiRequest("community/posts").catch(() => apiRequest("community-posts")),
+    loadCommunityPosts(),
     apiRequest("risk-alerts")
   ]);
 
@@ -221,6 +221,27 @@ export async function loadEducation() {
   return { categories: resolvedCategories, contents };
 }
 
+async function loadCommunityPosts() {
+  let primaryPayload = null;
+  let primaryError = null;
+
+  try {
+    primaryPayload = await apiRequest("community/posts");
+    if (findArray(primaryPayload).length) return primaryPayload;
+  } catch (err) {
+    primaryError = err;
+  }
+
+  try {
+    const fallbackPayload = await apiRequest("community-posts");
+    if (findArray(fallbackPayload).length || !primaryPayload) return fallbackPayload;
+  } catch (err) {
+    if (!primaryPayload) throw primaryError || err;
+  }
+
+  return primaryPayload;
+}
+
 export async function saveMoodEntry({ moodOptionId, note, energy, stress }) {
   const today = new Date().toISOString().slice(0, 10);
   const payload = await apiRequest("mood-entries", {
@@ -315,14 +336,25 @@ function findArray(payload) {
     "items",
     "results",
     "contents",
+    "educationContents",
     "education_contents",
     "posts",
+    "communityPosts",
     "community_posts",
     "alerts",
+    "riskAlerts",
+    "activeRiskAlerts",
+    "active_risk_alerts",
     "questions",
+    "screeningQuestions",
+    "screening_questions",
+    "screeningResults",
+    "screening_results",
     "recommendations",
     "categories",
+    "moodOptions",
     "mood_options",
+    "moodEntries",
     "mood_entries",
     "schools"
   ];
@@ -488,18 +520,21 @@ function mapRecommendation(recommendation = {}, fallbackSeverity = null) {
 }
 
 function mapCommunityPost(post = {}, currentUserId = 0) {
-  const author = post.user || post.author || {};
+  const author = post.user || post.author || post.author_user || post.student || {};
+  const authorId = Number(author.id || post.user_id || post.author_id || 0);
+  const postId = Number(post.id || post.community_post_id || post.post_id || 0);
+  const createdAt = post.created_at || post.createdAt || post.published_at || post.updated_at || "";
   return {
-    id: Number(post.id || 0),
-    author: author.name || "Pengguna MENTARI",
-    role: author.level || author.role || "",
-    timeLabel: formatDateTime(post.created_at),
-    tag: post.tag || "",
-    content: post.content || "",
-    likes: Number(post.likes_count || 0),
-    likedByMe: Boolean(post.liked_by_me),
-    isPinned: Boolean(post.is_pinned),
-    isMine: Boolean(post.is_mine ?? (author.id && Number(author.id) === Number(currentUserId)))
+    id: postId,
+    author: author.name || post.author_name || post.authorName || "Pengguna MENTARI",
+    role: author.level || author.role || post.role || post.author_role || "",
+    timeLabel: formatDateTime(createdAt),
+    tag: post.tag || post.category || post.type || "Cerita",
+    content: stripHtml(post.content || post.body || post.text || post.message || ""),
+    likes: Number(post.likes_count ?? post.likesCount ?? post.likes ?? post.support_count ?? 0),
+    likedByMe: toBoolean(post.liked_by_me ?? post.likedByMe ?? post.is_liked ?? post.liked),
+    isPinned: toBoolean(post.is_pinned ?? post.isPinned ?? post.pinned),
+    isMine: toBoolean(post.is_mine ?? post.isMine ?? (authorId > 0 && authorId === Number(currentUserId)))
   };
 }
 
@@ -565,6 +600,15 @@ function distinctBy(items, keyFn) {
 function normalizeColor(value, fallback) {
   if (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value.trim())) return value.trim();
   return fallback;
+}
+
+function toBoolean(value) {
+  if (typeof value === "boolean") return value;
+  if (typeof value === "number") return value !== 0;
+  if (typeof value === "string") {
+    return ["1", "true", "yes", "y"].includes(value.trim().toLowerCase());
+  }
+  return Boolean(value);
 }
 
 function normalizeSeverity(value) {

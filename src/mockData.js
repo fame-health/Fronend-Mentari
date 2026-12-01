@@ -1,21 +1,31 @@
 export const colors = {
-  pink: "#E85F88",
-  pinkSoft: "#FFE4EC",
-  peach: "#F59D5C",
-  peachSoft: "#FFEAD8",
-  lavender: "#7B71E8",
-  lavenderSoft: "#EDEBFF",
-  mint: "#33B88F",
-  mintSoft: "#E1F7EF",
-  sky: "#4CA7D8",
-  skySoft: "#E2F3FB",
-  sun: "#F6C95F",
-  white: "#FFFCF8",
+  pink: "#EC4899",
+  pinkSoft: "#FDF2F8",
+  peach: "#F59E0B",
+  peachSoft: "#FFFBEB",
+  lavender: "#4F46E5",
+  lavenderSoft: "#EEF2FF",
+  mint: "#3B82F6",
+  mintSoft: "#EFF6FF",
+  sky: "#3B82F6",
+  skySoft: "#EFF6FF",
+  sun: "#EAB308",
+  white: "#F8FAFC",
   surface: "#FFFFFF",
-  surfaceWarm: "#FFF7F0",
-  ink: "#231F2B",
-  muted: "#706B7B",
-  line: "#EDE6EF"
+  surfaceWarm: "#F8FAFC",
+  ink: "#0F172A",
+  body: "#475569",
+  muted: "#64748B",
+  line: "#E2E8F0",
+  outlineVariant: "#F1F5F9",
+  error: "#E11D48",
+  errorContainer: "#FFE4E6",
+  onErrorContainer: "#881337",
+  highSeverity: "#B3261E",
+  highSeveritySoft: "#FFF4F4",
+  highSeverityLine: "#FFC8C8",
+  medicalSoft: "#FFF4F4",
+  medicalLine: "#FFDADA"
 };
 
 export const navItems = [
@@ -53,11 +63,11 @@ export const fallbackData = {
     canTakeScreening: true
   },
   moodOptions: [
-    { id: 1, emoji: "😢", label: "Buruk", description: "Butuh dukungan", color: "#E85F88", score: 1 },
-    { id: 2, emoji: "😟", label: "Kurang", description: "Agak berat", color: "#F59D5C", score: 2 },
-    { id: 3, emoji: "😐", label: "Biasa", description: "Stabil", color: "#F6C95F", score: 3 },
-    { id: 4, emoji: "🙂", label: "Baik", description: "Cukup ringan", color: "#33B88F", score: 4 },
-    { id: 5, emoji: "😊", label: "Hebat", description: "Sangat baik", color: "#7B71E8", score: 5 }
+    { id: 1, emoji: "😢", label: "Buruk", description: "Butuh dukungan", color: "#EC4899", score: 1 },
+    { id: 2, emoji: "😟", label: "Kurang", description: "Agak berat", color: "#F59E0B", score: 2 },
+    { id: 3, emoji: "😐", label: "Biasa", description: "Stabil", color: "#EAB308", score: 3 },
+    { id: 4, emoji: "🙂", label: "Baik", description: "Cukup ringan", color: "#3B82F6", score: 4 },
+    { id: 5, emoji: "😊", label: "Hebat", description: "Sangat baik", color: "#4F46E5", score: 5 }
   ],
   moodEntries: [],
   riskAlerts: [
