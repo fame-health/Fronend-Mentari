@@ -1,9 +1,9 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,-25..200&display=swap");
 
 :root {
-  --primary: #4f46e5;
-  --primary-hover: #4338ca;
-  --primary-soft: #eef2ff;
+  --primary: #ec4899;
+  --primary-hover: #db2777;
+  --primary-soft: #fdf2f8;
   --pink: var(--primary);
   --pink-soft: var(--primary-soft);
   --peach: #f59e0b;
@@ -539,8 +539,8 @@ strong {
   border: 1px solid rgba(226, 232, 240, 0.9);
   border-radius: 24px;
   color: var(--ink);
-  background: linear-gradient(135deg, #fff 0%, #fff9fc 100%);
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.045);
+  background: linear-gradient(135deg, #fff 0%, var(--pink-soft) 100%);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--primary), transparent 93%);
 }
 
 .home-hero::after {
@@ -563,12 +563,17 @@ strong {
 }
 
 .home-hero-eyebrow {
-  display: inline-block;
-  margin-bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  margin-bottom: 9px;
+  padding: 0 10px;
+  border-radius: 999px;
   color: var(--pink);
+  background: var(--pink-soft);
   font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.07em;
 }
 
 .home-hero-copy p {
@@ -593,7 +598,7 @@ strong {
   z-index: 1;
   width: 64px;
   height: 64px;
-  color: #be185d;
+  color: var(--primary-hover);
   background: var(--pink-soft);
   border: 1px solid color-mix(in srgb, var(--primary), transparent 86%);
   font-size: 1.35rem;
@@ -608,9 +613,9 @@ strong {
   gap: 14px;
   max-width: none;
   padding: 14px 16px;
-  border: 1px solid rgba(226, 232, 240, 0.72);
+  border: 1px solid color-mix(in srgb, var(--primary), transparent 90%);
   border-radius: 18px;
-  background: #f8fafc;
+  background: rgba(255, 255, 255, 0.82);
 }
 
 .hero-divider {
@@ -656,18 +661,19 @@ strong {
 }
 
 .home-mood-card {
-  gap: 14px;
+  gap: 16px;
   padding: 20px;
   border-radius: 22px;
   border-color: rgba(226, 232, 240, 0.9);
 }
 
 .home-mood-card .button {
-  background: #be185d;
+  min-height: 52px;
+  background: var(--primary);
 }
 
 .home-mood-card .button:hover {
-  box-shadow: 0 8px 18px rgba(190, 24, 93, 0.2);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--primary), transparent 78%);
 }
 
 .home-mood-copy {
@@ -690,6 +696,34 @@ strong {
 .home-mood-copy p {
   margin-top: 3px;
   font-size: 0.9rem;
+}
+
+.home-mood-trend {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.home-mood-trend-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.home-mood-trend-heading strong {
+  color: var(--ink);
+  font-size: 0.88rem;
+}
+
+.home-mood-trend-heading span {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.home-mood-trend .chart.compact svg {
+  max-height: 132px;
 }
 
 .card {
@@ -843,6 +877,7 @@ strong {
 }
 
 .feature-tile {
+  position: relative;
   min-height: 150px;
   display: grid;
   align-content: start;
@@ -868,6 +903,24 @@ strong {
 .feature-tile span:last-child {
   color: var(--muted);
   line-height: 1.35;
+}
+
+.feature-tile-arrow {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--primary);
+  background: var(--primary-soft);
+  opacity: 0.9;
+}
+
+.feature-tile-arrow .material-symbols-rounded {
+  font-size: 18px;
 }
 
 .screen-title {

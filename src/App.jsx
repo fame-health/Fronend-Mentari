@@ -717,7 +717,7 @@ function HomePage({ data, onNavigate, onOpenEducation }) {
           {data.profile.initial}
         </div>
         <div className="hero-stats">
-          <InfoPair icon="calendar_month" title="KONSISTENSI" value={`${data.profile.streakDays} Hari`} />
+          <InfoPair icon="calendar_month" title="HARI BERUNTUN" value={`${data.profile.streakDays} Hari`} />
           <span className="hero-divider" />
           <InfoPair icon="favorite" title="MOOD TERAKHIR" value={todayMood?.label || "Belum check-in"} />
         </div>
@@ -734,9 +734,14 @@ function HomePage({ data, onNavigate, onOpenEducation }) {
             <p>{todayMood?.label || "Belum ada check-in hari ini."}</p>
           </div>
         </div>
-        <small className="muted-label">Tren mood 7 hari terakhir</small>
-        <MoodChart entries={data.moodEntries} compact />
         <PrimaryButton onClick={() => onNavigate("mood")}>Isi check-in mood</PrimaryButton>
+        <div className="home-mood-trend">
+          <div className="home-mood-trend-heading">
+            <strong>Perjalanan mood</strong>
+            <span>7 hari terakhir</span>
+          </div>
+          <MoodChart entries={data.moodEntries} compact />
+        </div>
       </Card>
 
       <SectionTitle title="Akses cepat" />
@@ -746,6 +751,9 @@ function HomePage({ data, onNavigate, onOpenEducation }) {
             <IconBadge icon={item.icon} color={item.color} />
             <strong>{item.label}</strong>
             <span>{item.subtitle}</span>
+            <span className="feature-tile-arrow" aria-hidden="true">
+              <MaterialIcon name="arrow_forward" />
+            </span>
           </button>
         ))}
       </div>
@@ -962,7 +970,7 @@ function ScreeningPage({ data, demoMode, onRefresh, onError, onMessage }) {
         <>
           <Card className="soft-lavender">
             <div className="row">
-              <IconBadge icon="bolt" color={colors.lavender} softColor="#fff" />
+              <IconBadge icon="bolt" color={colors.pink} softColor="#fff" />
               <div>
                 <h3>Instruksi Cepat</h3>
                 <p>Jawab berdasarkan kondisi seminggu terakhir. Skala 0 berarti tidak pernah, 3 berarti sering.</p>
@@ -1518,7 +1526,7 @@ function ScreeningResultCard({ result, showRecommendation = true }) {
   return (
     <Card>
       <div className="row">
-        <IconBadge icon="monitoring" color={colors.pink} softColor={colors.lavenderSoft} />
+        <IconBadge icon="monitoring" color={colors.pink} softColor={colors.pinkSoft} />
         <div>
           <h3>Hasil Screening</h3>
           <p>{result.dateLabel}</p>
