@@ -27,15 +27,12 @@ export async function apiRequest(path, { method = "GET", body, token = getStored
       body: body === undefined ? undefined : JSON.stringify(body)
     });
   } catch {
-    throw new Error("Tidak dapat terhubung ke server API.");
+    throw new Error("Koneksi ke server terputus. Periksa internet, lalu coba lagi.");
   }
 
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const firstValidation = payload?.errors
-      ? Object.values(payload.errors).reduce((items, item) => items.concat(item), []).find(Boolean)
-      : null;
-    const message = firstValidation || payload?.message || `Permintaan gagal (HTTP ${response.status}).`;
+    const message = getFriendlyApiError(payload, response.status);
     const error = new Error(message);
     error.status = response.status;
     error.payload = payload;
@@ -43,6 +40,102 @@ export async function apiRequest(path, { method = "GET", body, token = getStored
   }
 
   return payload;
+}
+
+function getFriendlyApiError(payload, status) {
+  const errors = payload?.errors;
+  if (errors && typeof errors === "object") {
+    for (const [field, rawMessages] of Object.entries(errors)) {
+      const messages = Array.isArray(rawMessages) ? rawMessages.flat(Infinity) : [rawMessages];
+      const message = messages.find((item) => typeof item === "string" && item.trim());
+      if (message) return translateValidationMessage(field, message);
+    }
+  }
+
+  const serverMessage = typeof payload?.message === "string" ? payload.message.trim() : "";
+  if (serverMessage) {
+    const normalized = serverMessage.toLowerCase();
+    if (normalized.includes("credentials") || normalized.includes("email or password")) {
+      return "Email atau kata sandi belum sesuai. Periksa kembali, lalu coba lagi.";
+    }
+    if (normalized.includes("unauthenticated")) {
+      return "Sesi masuk sudah berakhir. Silakan masuk kembali.";
+    }
+    if (normalized.includes("too many attempts")) {
+      return "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.";
+    }
+    if (normalized.includes("current password") && (normalized.includes("incorrect") || normalized.includes("wrong"))) {
+      return "Kata sandi lama tidak sesuai. Periksa kembali, lalu coba lagi.";
+    }
+    if (normalized.includes("email") && normalized.includes("already")) {
+      return "Email ini sudah terdaftar. Coba masuk atau gunakan email lain.";
+    }
+    if (normalized.includes("given data was invalid")) {
+      return "Beberapa isian belum sesuai. Periksa kembali data yang dimasukkan.";
+    }
+    return serverMessage;
+  }
+
+  if (status === 401) return "Email atau kata sandi belum sesuai. Periksa kembali, lalu coba lagi.";
+  if (status === 403) return "Kamu belum memiliki akses untuk melakukan tindakan ini.";
+  if (status === 422) return "Beberapa isian belum sesuai. Periksa kembali data yang dimasukkan.";
+  if (status >= 500) return "Server sedang bermasalah. Coba lagi beberapa saat.";
+  return `Permintaan belum berhasil (kode ${status}). Coba lagi.`;
+}
+
+function translateValidationMessage(field, message) {
+  const labels = {
+    name: "Nama lengkap",
+    email: "Email",
+    password: "Kata sandi",
+    password_confirmation: "Konfirmasi kata sandi",
+    current_password: "Kata sandi lama",
+    school_id: "Sekolah",
+    classroom_id: "Kelas",
+    mood_option_id: "Pilihan mood",
+    entry_date: "Tanggal",
+    note: "Catatan",
+    energy: "Level energi",
+    stress: "Level stres",
+    content: "Isi postingan"
+  };
+  const label = labels[field] || "Isian ini";
+  const normalized = message.toLowerCase();
+
+  if (normalized.includes("required")) return `${label} wajib diisi.`;
+  if (normalized.includes("valid email") || normalized.includes("valid email address")) {
+    return "Format email belum benar. Contoh: nama@sekolah.sch.id.";
+  }
+  if (normalized.includes("already been taken") || normalized.includes("has already been taken")) {
+    return "Email ini sudah terdaftar. Coba masuk atau gunakan email lain.";
+  }
+  if (normalized.includes("confirmation") && (normalized.includes("match") || normalized.includes("same"))) {
+    return "Konfirmasi kata sandi belum sama. Periksa kembali kedua kolom.";
+  }
+  if (normalized.includes("current password") && (normalized.includes("incorrect") || normalized.includes("wrong"))) {
+    return "Kata sandi lama tidak sesuai. Periksa kembali, lalu coba lagi.";
+  }
+  if (normalized.includes("at least")) {
+    const amount = message.match(/at least\s+(\d+)/i)?.[1];
+    return amount ? `${label} minimal ${amount} karakter.` : `${label} terlalu pendek.`;
+  }
+  if (normalized.includes("at most")) {
+    const amount = message.match(/at most\s+(\d+)/i)?.[1];
+    return amount ? `${label} maksimal ${amount} karakter.` : `${label} terlalu panjang.`;
+  }
+  if (normalized.includes("must not be greater than")) {
+    const amount = message.match(/greater than\s+(\d+)/i)?.[1];
+    return amount ? `${label} maksimal ${amount} karakter.` : `${label} terlalu panjang.`;
+  }
+  if (normalized.includes("does not exist") || normalized.includes("is invalid")) {
+    if (field === "school_id") return "Sekolah yang dipilih tidak tersedia. Pilih sekolah dari daftar.";
+    if (field === "classroom_id") return "Kelas yang dipilih tidak sesuai dengan sekolah. Pilih ulang kelasnya.";
+  }
+  if (normalized.includes("must be a number") || normalized.includes("must be an integer")) {
+    return `${label} harus berupa angka.`;
+  }
+
+  return message;
 }
 
 export async function login(email, password) {
