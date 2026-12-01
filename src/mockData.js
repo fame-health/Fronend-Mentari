@@ -1,6 +1,6 @@
 export const colors = {
-  pink: "#BE3579",
-  pinkSoft: "#FFF1F6",
+  pink: "#EC4899",
+  pinkSoft: "#FDF2F8",
   peach: "#F59E0B",
   peachSoft: "#FFFBEB",
   lavender: "#4F46E5",
@@ -29,18 +29,18 @@ export const colors = {
 };
 
 export const navItems = [
-  { id: "home", label: "Beranda", subtitle: "Ringkasan harian", icon: "home", color: colors.pink },
-  { id: "mood", label: "Mood", subtitle: "Catat perasaanmu", icon: "sentiment_satisfied", color: colors.pink },
-  { id: "education", label: "Edukasi", subtitle: "Materi kesehatan", icon: "menu_book", color: colors.lavender },
-  { id: "screening", label: "Cek Diri", subtitle: "Pertanyaan singkat", icon: "assignment", color: colors.mint },
-  { id: "analytics", label: "Tren", subtitle: "Lihat perkembangan", icon: "monitoring", color: colors.peach },
-  { id: "recommendation", label: "Saran", subtitle: "Langkah yang bisa dicoba", icon: "favorite", color: colors.sun },
-  { id: "community", label: "Komunitas", subtitle: "Dukungan teman sekolah", icon: "groups", color: colors.lavender },
-  { id: "profile", label: "Profil", subtitle: "Atur akun", icon: "person", color: colors.mint }
+  { id: "home", label: "Home", subtitle: "Ringkasan", icon: "home", color: colors.pink },
+  { id: "mood", label: "Mood", subtitle: "Tracking harian", icon: "sentiment_satisfied", color: colors.pink },
+  { id: "education", label: "Edukasi", subtitle: "Artikel admin", icon: "menu_book", color: colors.lavender },
+  { id: "screening", label: "DASS-21", subtitle: "Screening cepat", icon: "assignment", color: colors.mint },
+  { id: "analytics", label: "Analitik", subtitle: "Tren & statistik", icon: "monitoring", color: colors.peach },
+  { id: "recommendation", label: "Rekomendasi", subtitle: "Coping personal", icon: "favorite", color: colors.sun },
+  { id: "community", label: "Komunitas", subtitle: "Dukungan sekolah", icon: "groups", color: colors.lavender },
+  { id: "profile", label: "Profil", subtitle: "Akun pengguna", icon: "person", color: colors.mint }
 ];
 
 export const emptyActivityStats = [
-  { label: "Catatan mood", value: "0", helper: "belum ada data", accentColor: colors.pink },
+  { label: "Mood Check-in", value: "0x", helper: "belum ada data", accentColor: colors.pink },
   { label: "Rata-rata Mood", value: "-", helper: "belum ada data", accentColor: colors.mint },
   { label: "Konten Dibaca", value: "0", helper: "belum ada data", accentColor: colors.lavender },
   { label: "Dukungan", value: "0", helper: "belum ada data", accentColor: colors.peach }
@@ -76,12 +76,12 @@ export const fallbackData = {
       level: "attention",
       title: "Perhatikan pola stres",
       message: "Stres sempat naik pada pertengahan minggu.",
-      recommendation: "Ambil jeda 10 menit, tulis hal yang membuatmu tertekan, lalu pilih satu cara sederhana untuk menenangkan diri."
+      recommendation: "Ambil jeda 10 menit, tulis pemicu utama, dan pilih satu aktivitas coping ringan."
     }
   ],
   educationCategories: [
-    { id: "all", title: "Semua", description: "Semua materi" },
-    { id: "stress", title: "Mengelola Stres", description: "" },
+    { id: "all", title: "Semua", description: "Semua materi admin" },
+    { id: "stress", title: "Manajemen Stres", description: "" },
     { id: "relation", title: "Relasi", description: "" },
     { id: "habit", title: "Kebiasaan Sehat", description: "" }
   ],
@@ -180,7 +180,7 @@ export const fallbackData = {
     {
       id: 1,
       title: "Jurnal 3 hal yang bisa dikendalikan",
-      category: "Cara menenangkan diri",
+      category: "Coping singkat",
       severity: "moderate",
       severityLabel: "Sedang",
       description: "Tulis satu kekhawatiran, satu tindakan kecil, dan satu orang yang bisa dihubungi.",
@@ -265,7 +265,7 @@ export const fallbackData = {
     }
   ],
   activityStats: [
-    { label: "Catatan mood", value: "12", helper: "bulan ini", accentColor: colors.pink },
+    { label: "Mood Check-in", value: "12x", helper: "bulan ini", accentColor: colors.pink },
     { label: "Rata-rata Mood", value: "3.8", helper: "stabil naik", accentColor: colors.mint },
     { label: "Konten Dibaca", value: "9", helper: "artikel/video", accentColor: colors.lavender },
     { label: "Dukungan", value: "24", helper: "interaksi komunitas", accentColor: colors.peach }
