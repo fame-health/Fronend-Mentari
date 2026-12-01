@@ -428,32 +428,6 @@ strong {
   line-height: 1.4;
 }
 
-.status-banner-icon {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 30px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.72);
-}
-
-.status-banner-copy {
-  display: grid;
-  flex: 1;
-  gap: 3px;
-  min-width: 0;
-}
-
-.status-banner-copy strong {
-  font-size: 0.9rem;
-}
-
-.status-banner-copy p {
-  color: inherit;
-  overflow-wrap: anywhere;
-}
-
 .status-banner.error {
   color: var(--on-error-container);
   background: var(--error-container);
@@ -1358,33 +1332,6 @@ strong {
   font-weight: 800;
 }
 
-.auth-field,
-.form-fields {
-  display: grid;
-  gap: 7px;
-}
-
-.form-fields {
-  gap: 14px;
-  margin-bottom: 14px;
-}
-
-.field-label span {
-  color: var(--muted);
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-
-.field-help {
-  color: var(--muted);
-  font-size: 0.8rem;
-  line-height: 1.45;
-}
-
-.field-help-error {
-  color: var(--error);
-}
-
 .textarea,
 .input,
 .search-box input {
@@ -1439,21 +1386,6 @@ select.input {
 
 .slider-preview input[type="range"] {
   width: 100%;
-}
-
-.range-hints {
-  display: flex;
-  justify-content: space-between;
-  color: var(--muted);
-  font-size: 0.78rem;
-}
-
-.form-progress {
-  padding: 11px 14px;
-  border-radius: 14px;
-  background: var(--lavender-soft);
-  color: var(--ink);
-  font-weight: 700;
 }
 
 .mini-calendar {
@@ -2173,19 +2105,6 @@ select.input {
   background: var(--error-container);
   border: 1px solid var(--medical-line);
   font-size: 0.9rem;
-}
-
-.school-load-error {
-  display: grid;
-  gap: 8px;
-}
-
-.retry-inline {
-  justify-self: start;
-  color: var(--on-error-container);
-  font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 
 .api-note {
