@@ -706,27 +706,31 @@ function HomePage({ data, onNavigate, onOpenEducation }) {
   const personalizedRec = data.personalizedRecommendation;
 
   return (
-    <div className="page-stack">
+    <div className="page-stack home-page-stack">
       <div className="home-hero">
-        <div>
-          <span>Halo,</span>
-          <h2>{data.profile.name}</h2>
+        <div className="home-hero-copy">
+          <span className="home-hero-eyebrow">RUANG PERSONAL</span>
+          <h2>Halo, {data.profile.name}</h2>
+          <p>Mulai dari check-in singkat untuk mengenali perasaanmu.</p>
         </div>
-        <div className="hero-avatar">{data.profile.initial}</div>
+        <div className="hero-avatar" aria-hidden="true">
+          {data.profile.initial}
+        </div>
         <div className="hero-stats">
-          <InfoPair icon="calendar_month" title="STREAK" value={`${data.profile.streakDays} Hari`} />
+          <InfoPair icon="calendar_month" title="KONSISTENSI" value={`${data.profile.streakDays} Hari`} />
           <span className="hero-divider" />
-          <InfoPair icon="favorite" title="STATUS" value="Fokus" />
+          <InfoPair icon="favorite" title="STATUS HARI INI" value="Fokus" />
         </div>
       </div>
 
       {data.riskAlerts.map((alert) => <RiskAlert key={alert.id || alert.title} alert={alert} />)}
 
-      <Card>
+      <Card className="home-mood-card">
         <div className="mood-check">
           <div className="mood-orb">{todayMood?.emoji || "🙂"}</div>
-          <div>
-            <h3>Apa kabarmu hari ini?</h3>
+          <div className="home-mood-copy">
+            <span>CHECK-IN HARI INI</span>
+            <h3>Bagaimana perasaanmu?</h3>
             <p>{todayMood?.label || "Belum ada check-in hari ini."}</p>
           </div>
         </div>
