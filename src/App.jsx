@@ -91,7 +91,9 @@ const iconFallbacks = {
   sentiment_satisfied: "M",
   shield: "S",
   trending_up: "^",
-  send: "K"
+  send: "K",
+  sync: "R",
+  logout: "X"
 };
 
 export default function App() {
@@ -217,6 +219,13 @@ export default function App() {
   return (
     <div className="app">
       <Sidebar activePage={activePage} onNavigate={navigateToPage} />
+      <MobileHeader
+        activeItem={activeItem}
+        profile={data.profile}
+        isLoading={isLoading}
+        onRefresh={refreshData}
+        onLogout={handleLogout}
+      />
 
       <main className="workspace">
         <TopBar
@@ -330,10 +339,10 @@ function AuthScreen({ error, isLoading, onLogin, onRegister }) {
         <form className="auth-form" onSubmit={submit}>
           {mode === "register" ? (
             <>
-              <input className="input" placeholder="Nama lengkap" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+              <input className="input" name="name" autoComplete="name" placeholder="Nama lengkap" aria-label="Nama lengkap" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
 
               <div className="custom-select-wrapper">
-                <select className="input select-input" value={form.schoolId} onChange={handleSchoolChange}>
+                <select className="input select-input" name="school" aria-label="Asal sekolah" value={form.schoolId} onChange={handleSchoolChange}>
                   <option value="">Pilih asal sekolah kamu</option>
                   {schools.map((school) => (
                     <option key={school.id} value={school.id}>{school.name}</option>
@@ -345,6 +354,8 @@ function AuthScreen({ error, isLoading, onLogin, onRegister }) {
               <div className="custom-select-wrapper">
                 <select
                   className="input select-input"
+                  name="classroom"
+                  aria-label="Kelas"
                   value={form.classroomId}
                   onChange={(e) => setForm({ ...form, classroomId: e.target.value })}
                   disabled={!form.schoolId || availableClassrooms.length === 0}
@@ -361,12 +372,14 @@ function AuthScreen({ error, isLoading, onLogin, onRegister }) {
             </>
           ) : null}
 
-          <input className="input" type="email" placeholder="Email sekolah/kampus" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          <input className="input" name="email" type="email" inputMode="email" autoComplete="email" placeholder="Email sekolah/kampus" aria-label="Email sekolah atau kampus" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
 
           <div className="password-input-wrapper">
             <input
               className="input"
+              name="password"
               type={form.showPassword ? "text" : "password"}
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
               placeholder="Kata sandi"
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
@@ -473,6 +486,36 @@ function TopBar({ activeItem, profile, isLoading, onRefresh, onLogout }) {
             <small>{profile.school}</small>
           </span>
         </div>
+      </div>
+    </header>
+  );
+}
+
+function MobileHeader({ activeItem, profile, isLoading, onRefresh, onLogout }) {
+  return (
+    <header className="mobile-header">
+      <div className="mobile-header-title">
+        <span>{activeItem.label}</span>
+        <small>{profile.name}</small>
+      </div>
+      <div className="mobile-header-actions">
+        <button
+          type="button"
+          className="mobile-header-button"
+          onClick={onRefresh}
+          disabled={isLoading}
+          aria-label="Refresh data"
+        >
+          <MaterialIcon name="sync" />
+        </button>
+        <button
+          type="button"
+          className="mobile-header-button"
+          onClick={onLogout}
+          aria-label="Keluar"
+        >
+          <MaterialIcon name="logout" />
+        </button>
       </div>
     </header>
   );

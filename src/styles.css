@@ -2839,3 +2839,266 @@ select.input {
     font-size: 1.58rem;
   }
 }
+
+.mobile-header {
+  display: none;
+}
+
+button,
+[role="button"],
+select,
+input,
+textarea {
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 3px solid rgba(236, 72, 153, 0.24);
+  outline-offset: 2px;
+}
+
+button:active,
+.card[role="button"]:active,
+.feature-tile:active,
+.mood-option:active,
+.education-card-button:active {
+  transform: scale(0.985);
+}
+
+.card,
+.feature-tile,
+.mood-option,
+.education-card,
+.button,
+.mobile-bottom-nav button,
+.mobile-header-button {
+  transition:
+    transform 160ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+@media (max-width: 760px) {
+  html,
+  body,
+  #root {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  body {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .workspace {
+    padding-top: 0;
+  }
+
+  .mobile-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: calc(64px + env(safe-area-inset-top));
+    padding:
+      calc(8px + env(safe-area-inset-top))
+      14px
+      8px;
+    background: rgba(248, 250, 252, 0.92);
+    border-bottom: 1px solid rgba(226, 232, 240, 0.82);
+    backdrop-filter: blur(18px);
+  }
+
+  .mobile-header-title {
+    min-width: 0;
+    display: grid;
+    gap: 1px;
+  }
+
+  .mobile-header-title span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-display);
+    font-size: 1.12rem;
+    font-weight: 800;
+  }
+
+  .mobile-header-title small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--muted);
+    font-size: 0.72rem;
+  }
+
+  .mobile-header-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .mobile-header-button {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(226, 232, 240, 0.92);
+    border-radius: 14px;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.94);
+  }
+
+  .mobile-header-button:disabled {
+    opacity: 0.55;
+  }
+
+  .page-panel {
+    padding-top: 10px;
+  }
+
+  .screen-title {
+    padding-top: 4px;
+  }
+
+  .feature-grid,
+  .stat-grid,
+  .hero-stats {
+    min-width: 0;
+  }
+
+  .feature-tile {
+    min-height: 128px;
+  }
+
+  .card {
+    border-color: rgba(226, 232, 240, 0.92);
+  }
+
+  .chip,
+  .pill-button,
+  .icon-action,
+  .post-actions button,
+  .back-button,
+  .media-link {
+    min-height: 44px;
+  }
+
+  .chip,
+  .pill-button {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .icon-action {
+    width: 44px;
+  }
+
+  .post-actions button {
+    min-width: 44px;
+  }
+
+  .mobile-bottom-nav {
+    left: 10px;
+    right: 10px;
+    bottom: calc(env(safe-area-inset-bottom) + 8px);
+    min-height: 68px;
+    padding: 6px;
+  }
+
+  .mobile-bottom-nav button {
+    min-height: 56px;
+  }
+
+  .mobile-bottom-nav button.active {
+    color: var(--pink);
+  }
+
+  .auth-layout {
+    min-height: 100dvh;
+    padding:
+      calc(14px + env(safe-area-inset-top))
+      14px
+      calc(14px + env(safe-area-inset-bottom));
+  }
+
+  .auth-card {
+    max-height: calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 350px) {
+  .page-panel {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .home-hero {
+    margin-right: -10px;
+    margin-left: -10px;
+  }
+
+  .feature-grid,
+  .stat-grid,
+  .hero-stats {
+    gap: 8px;
+  }
+
+  .feature-tile {
+    min-height: 122px;
+    padding: 10px;
+  }
+
+  .feature-tile strong {
+    font-size: 0.84rem;
+  }
+
+  .feature-tile span:last-child {
+    font-size: 0.74rem;
+  }
+
+  .mobile-header {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .mobile-header-actions {
+    gap: 4px;
+  }
+
+  .mobile-bottom-nav {
+    left: 6px;
+    right: 6px;
+  }
+
+  .mobile-bottom-nav small {
+    font-size: 0.56rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  button:active,
+  .card[role="button"]:active,
+  .feature-tile:active,
+  .mood-option:active,
+  .education-card-button:active {
+    transform: none;
+  }
+}
