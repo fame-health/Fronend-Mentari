@@ -346,7 +346,15 @@ function AuthScreen({ error, isLoading, onLogin, onRegister }) {
           <button className={mode === "register" ? "active" : ""} onClick={() => setMode("register")}>Daftar</button>
         </div>
 
-        {error ? <div className="inline-error">{error}</div> : null}
+        {error ? (
+          <div className="auth-error-banner" role="alert" aria-live="assertive">
+            <span className="auth-error-icon" aria-hidden="true">!</span>
+            <div>
+              <strong>{mode === "register" ? "Akun belum berhasil dibuat" : "Belum bisa masuk"}</strong>
+              <p>{error}</p>
+            </div>
+          </div>
+        ) : null}
 
         <form className="auth-form" onSubmit={submit}>
           {mode === "register" ? (

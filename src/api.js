@@ -57,7 +57,7 @@ function translateValidationMessage(message, field, path) {
     && path.replace(/^\/+/, "") === "auth/register"
     && ["password", "password_confirmation"].includes(field)
   ) {
-    return "Kata sandi terlalu pendek. Gunakan kata sandi yang lebih panjang, lalu coba lagi.";
+    return "Gunakan minimal 8 karakter, termasuk setidaknya 1 huruf dan 1 angka.";
   }
 
   if (message === "validation.min.string") {

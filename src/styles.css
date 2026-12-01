@@ -2137,6 +2137,51 @@ select.input {
   font-size: 0.9rem;
 }
 
+.auth-error-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #fda4af;
+  border-left: 5px solid #e11d48;
+  border-radius: 16px;
+  color: #881337;
+  background: #fff1f2;
+  box-shadow: 0 8px 20px rgba(190, 18, 60, 0.1);
+}
+
+.auth-error-icon {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: white;
+  background: #e11d48;
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.auth-error-banner > div {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.auth-error-banner strong {
+  color: #881337;
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+
+.auth-error-banner p {
+  color: #9f1239;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 .field-error {
   display: block;
   margin-top: -6px;
