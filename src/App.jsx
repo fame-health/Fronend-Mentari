@@ -26,6 +26,17 @@ function lastItem(items) {
   return items && items.length ? items[items.length - 1] : undefined;
 }
 
+function getLatestRiskAlert(alerts = []) {
+  return alerts.reduce((latest, alert) => {
+    if (!latest) return alert;
+    const alertTime = Date.parse(alert.createdAt || "");
+    const latestTime = Date.parse(latest.createdAt || "");
+    return Number.isFinite(alertTime) && (!Number.isFinite(latestTime) || alertTime > latestTime)
+      ? alert
+      : latest;
+  }, null);
+}
+
 function getAnalysisAccentColor(analysis) {
   const severity = analysis?.severity;
   if (severity === "normal") return colors.mint;
@@ -704,6 +715,7 @@ function HomePage({ data, onNavigate, onOpenEducation }) {
   const latestMoodEntry = lastItem(data.moodEntries);
   const todayMood = latestMoodEntry?.mood;
   const personalizedRec = data.personalizedRecommendation;
+  const latestRiskAlert = getLatestRiskAlert(data.riskAlerts);
 
   return (
     <div className="page-stack home-page-stack">
@@ -723,7 +735,9 @@ function HomePage({ data, onNavigate, onOpenEducation }) {
         </div>
       </div>
 
-      {data.riskAlerts.map((alert) => <RiskAlert key={alert.id || alert.title} alert={alert} />)}
+      {latestRiskAlert ? (
+        <RiskAlert key={latestRiskAlert.id || latestRiskAlert.title} alert={latestRiskAlert} />
+      ) : null}
 
       <Card className="home-mood-card">
         <div className="mood-check">
@@ -945,6 +959,7 @@ function EducationPage({ data, selectedEducationContent, onOpenEducation, onClos
 function ScreeningPage({ data, demoMode, onRefresh, onError, onMessage }) {
   const [answers, setAnswers] = useState({});
   const [saving, setSaving] = useState(false);
+  const [expandedHistoryResult, setExpandedHistoryResult] = useState(null);
   const canSubmit = data.screeningQuestions.length > 0 && Object.keys(answers).length === data.screeningQuestions.length;
   const screeningResults = data.screeningResults.length
     ? data.screeningResults
@@ -1005,22 +1020,15 @@ function ScreeningPage({ data, demoMode, onRefresh, onError, onMessage }) {
         </>
       ) : (
         <Card className="screening-locked">
-          <div className="screening-lock-head">
-            <IconBadge icon="check_circle" color={colors.mint} softColor="#fff" />
-            <div>
-              <span className="screening-lock-pill">Tes hari ini selesai</span>
-              <h3>Kamu bisa mengisi lagi besok</h3>
-              <p>DASS-21 hanya bisa diisi satu kali sehari. Silakan kembali besok untuk tes berikutnya.</p>
-            </div>
-          </div>
-          <div className="screening-lock-note">
-            <MaterialIcon name="info" />
-            <span>Hasil tes terbaru dan riwayat tetap bisa dilihat di bawah.</span>
+          <IconBadge icon="check_circle" color={colors.mint} softColor="#fff" />
+          <div className="screening-locked-copy">
+            <h3>Tes hari ini sudah selesai</h3>
+            <p>Kamu bisa mengisi lagi besok. Tes tersedia satu kali sehari.</p>
           </div>
         </Card>
       )}
 
-      {latestResult ? (
+      {latestResult && !expandedHistoryResult ? (
         <>
           <SectionTitle title="Hasil Screening Terbaru" />
           <ScreeningResultCard result={latestResult} />
@@ -1030,7 +1038,12 @@ function ScreeningPage({ data, demoMode, onRefresh, onError, onMessage }) {
       {historyResults.length ? (
         <ul className="screening-history-list">
           {historyResults.map((result, index) => (
-            <ScreeningHistoryRow key={result.id || `${result.dateLabel}-${index}`} result={result} />
+            <ScreeningHistoryRow
+              key={result.id || `${result.dateLabel}-${index}`}
+              result={result}
+              isExpanded={expandedHistoryResult === result}
+              onToggle={() => setExpandedHistoryResult((current) => current === result ? null : result)}
+            />
           ))}
         </ul>
       ) : (
@@ -1565,13 +1578,28 @@ function RecommendationCard({ item }) {
   );
 }
 
-function ScreeningHistoryRow({ result }) {
+function ScreeningHistoryRow({ result, isExpanded, onToggle }) {
+  const detailId = useId();
+
   return (
     <li className="screening-history-row">
-      <IconBadge icon="calendar_month" color={colors.pink} softColor={colors.pinkSoft} />
-      <div className="screening-history-date">
-        <strong>{result.dayName || "Hari tidak tersedia"}</strong>
-        <span>{result.dateLabel || "Tanggal tidak tersedia"}</span>
+      <button
+        className="screening-history-trigger"
+        type="button"
+        aria-expanded={isExpanded}
+        aria-controls={detailId}
+        onClick={onToggle}
+      >
+        <IconBadge icon="calendar_month" color={colors.pink} softColor={colors.pinkSoft} />
+        <span className="screening-history-date">
+          <strong>{result.dayName || "Hari tidak tersedia"}</strong>
+          <span>{result.dateLabel || "Tanggal tidak tersedia"}</span>
+        </span>
+        <span className="screening-history-action">{isExpanded ? "Tutup hasil" : "Lihat hasil"}</span>
+        <MaterialIcon name={isExpanded ? "expand_less" : "expand_more"} />
+      </button>
+      <div id={detailId} className="screening-history-detail" hidden={!isExpanded}>
+        <ScreeningResultCard result={result} />
       </div>
     </li>
   );

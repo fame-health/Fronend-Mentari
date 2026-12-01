@@ -564,6 +564,7 @@ function mapCommunityPost(post = {}, currentUserId = 0) {
 function mapRiskAlert(alert = {}) {
   return {
     id: Number(alert.id || 0),
+    createdAt: alert.sent_at || alert.sentAt || alert.created_at || alert.createdAt || alert.updated_at || "",
     level: alert.level || "stable",
     title: alert.title || "",
     message: alert.message || "",
